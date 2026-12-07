@@ -1,2 +1,28 @@
 # VeterinaryClinic
+
 app for veterinary using flight php and sqlite
+
+##### **COmmandes pour initialiser phpFLight:**
+
+```
+# 1. Create the FlightPHP skeleton in a temporary folder one level up
+composer create-project flightphp/skeleton ../temp-flight
+
+# 2. Remove the skeleton's default README so it doesn't overwrite yours
+rm -f ../temp-flight/README.md
+
+# 3. Copy all files (including hidden ones) into your VeterinaryClinic folder
+cp -rn ../temp-flight/. .
+
+# 4. Delete the temporary folder
+rm -rf ../temp-flight
+```
+
+#### **Verify it worked**
+
+1. Run ls -la in your terminal. You should now see app/, public/, vendor/, composer.json, your original README.md, and your .git folder.
+2. Start the server to test your VeterinaryClinic app:
+
+```
+php -S localhost:8000 -t public/
+```
