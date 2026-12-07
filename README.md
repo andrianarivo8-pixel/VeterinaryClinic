@@ -18,6 +18,11 @@ cp -rn ../temp-flight/. .
 rm -rf ../temp-flight
 ```
 
+```
+##SI existant:
+composer install
+```
+
 #### **Verify it worked**
 
 1. Run ls -la in your terminal. You should now see app/, public/, vendor/, composer.json, your original README.md, and your .git folder.
