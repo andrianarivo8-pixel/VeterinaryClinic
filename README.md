@@ -26,3 +26,21 @@ rm -rf ../temp-flight
 ```
 php -S localhost:8000 -t public/
 ```
+
+
+
+## Entrer les tables et les données :
+
+```
+sqlite3 database/clinique.db < database/schema.sql
+sqlite3 database/clinique.db < database/seed.sql
+```
+
+## Compte de test
+
+| Rôle          | Email                     | Mot de passe    |
+| -------------- | ------------------------- | --------------- |
+| Vétérinaire  | jean.veto@clinique.mg     | `Vet123!`     |
+| Utilisateur    | marie.employe@clinique.mg | `Employe123!` |
+| Gestionnaire   | paul.gestion@clinique.mg  | `Gestion123!` |
+| Administrateur | luc.admin@clinique.mg     | `Admin123!`   |
