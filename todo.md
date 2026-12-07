@@ -1,5 +1,4 @@
-
-# TODO - Clinique vétérinaire (FlightPHP + SQLite)
+TODO - Clinique vétérinaire (FlightPHP + SQLite)
 
 Binôme : 3929 (initialisation, pages, connexion) et 4190 (base de données, partie métier)
 
@@ -36,33 +35,31 @@ clinique/
 
 ### Étape 2 – Environnement (ensemble)
 
-- [ ] Installer PHP et Composer, noter les versions
-- [ ] Vérifier SQLite : `php -m | grep -i sqlite` (doit afficher `pdo_sqlite`)
-- [ ] Vérifier `sqlite3 --version`
-- [ ] Comparer les versions entre 3929 et 4190
+- [X] Installer PHP et Composer, noter les versions
+- [X] Vérifier SQLite : `php -m | grep -i sqlite` (doit afficher `pdo_sqlite`)
+- [X] Vérifier `sqlite3 --version`
+- [X] Comparer les versions entre 3929 et 4190
 
 ### Étape 3 – Premier « Hello » Flight (3929)
 
 - [X] `composer require flightphp/core`
 - [X] Créer `public/index.php` avec une route `/` qui affiche « Bonjour »
 - [X] Lancer : `php -S localhost:8000 -t public`
-- [X] Choisir **minimal ou squelette** (barrer l'autre dans `avancement.md`)
-- [ ] Écrire en 3 lignes le trajet d'une requête (navigateur → route → réponse)
+- [X] Choisir **minimal ou squelette** (barrer l'autre dans `avancement.md`
+- [X] Écrire en 3 lignes le trajet d'une requête (navigateur → route → réponse)
 
 ### Étape 4 – Cahier des charges et recherche
 
-- [ ] Lire le cahier des charges et le catalogue des fonctionnalités (ensemble)
-- [ ] Définir les rôles et le tableau des droits dans `docs/droits_roles.md` (4190)
-  - 4 rôles avec compte (ceux du fichier de fonctionnalités) :
-    - **Utilisateur** : enregistre les propriétaires et les animaux
-    - **Vétérinaire** : gère les consultations et les prescriptions
-    - **Gestionnaire** : consulte les statistiques et gère les produits
-    - **Administrateur** : gère les comptes et les rôles
-  - **Visiteur** : pas de compte (accès seulement à la connexion)
-  - Tableau des droits : colonnes Visiteur, Utilisateur, Vétérinaire, Gestionnaire, Administrateur (une colonne Vétérinaire ajoutée au modèle du fichier d'avancement)
-- [ ] Remplir les pistes de recherche (sessions, hachage, PDO préparé, pagination) (4190)
+- [X] Lire le cahier des charges et le catalogue des fonctionnalités (ensemble)
+- [X] Définir les rôles et le tableau des droits dans `docs/droits_roles.md` (4190)
 
----
+- 4 rôles avec compte (ceux du fichier de fonctionnalités) :
+  - **Utilisateur** : enregistre les propriétaires et les animaux
+  - **Vétérinaire** : gère les consultations et les prescriptions
+  - **Gestionnaire** : consulte les statistiques et gère les produits
+  - **Administrateur** : gère les comptes et les rôles
+- **Visiteur** : pas de compte (accès seulement à la connexion)
+- Tableau des droits : colonnes Visiteur, Utilisateur, Vétérinaire, Gestionnaire, Administrateur (une colonne Vétérinaire ajoutée au modèle du fichier d'avancement)
 
 ## Phase 2 – Base de données SQLite (étape 5) – **4190**
 
@@ -74,11 +71,11 @@ clinique/
 
 ### Tables à créer (`base/schema.sql`)
 
-- [ ] `roles(id, nom)` : 4 lignes (utilisateur, veterinaire, gestionnaire, administrateur). Pas de table `veterinaires` : un vétérinaire est un compte avec le rôle vétérinaire
-- [ ] `utilisateurs(id, nom, prenom, email UNIQUE, mot_de_passe, telephone, specialite NULL, role_id, actif)` (`specialite` rempli seulement pour les vétérinaires)
-- [ ] `proprietaires(id, nom, prenom, telephone, adresse, email, archive)`
-- [ ] `especes(id, nom)` · `races(id, nom, espece_id)`
-- [ ] `animaux(id, nom, espece_id, race_id, sexe, date_naissance, archive)`
+- [X] `roles(id, nom)` : 4 lignes (utilisateur, veterinaire, gestionnaire, administrateur).
+- [X] `utilisateurs(id, nom, prenom, email UNIQUE, mot_de_passe, telephone, role_id, actif)`
+- [X] `proprietaires(id, nom, prenom, telephone, adresse, email)`
+- [X] `especes(id, nom)` · `races(id, nom, espece_id)`
+- [X] `animaux(id, nom, race_id, sexe, date_naissance)`
 - [ ] **`animal_proprietaire(animal_id, proprietaire_id, principal)`** – clé primaire `(animal_id, proprietaire_id)`
 - [ ] `rendez_vous(id, animal_id, proprietaire_id, veterinaire_id (→ utilisateurs), date_heure, motif, statut)`
 - [ ] `consultations(id, animal_id, veterinaire_id (→ utilisateurs), rendez_vous_id NULL, date, motif, symptomes, diagnostic, observations, poids)`
