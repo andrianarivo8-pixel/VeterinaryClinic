@@ -69,39 +69,40 @@ clinique/
 
 ### Choix pour la base (à écrire dans `avancement.md`)
 
-- Un animal peut avoir plusieurs propriétaires (un couple par exemple), donc table de liaison `animal_proprietaire`
-- Suppression logique (colonne `archive`) pour propriétaires, animaux et produits, on garde toujours l'historique médical
+- Un animal peut avoir plusieurs propriétaires (un couple par exemple), donc table de liaison réelle `animal_proprio`
+- Suppression logique prévue avec une future colonne `archive` pour les entités concernées ; le schéma actuel ne possède pas encore cette colonne
 - Les statuts sont juste une colonne `statut`, pas de table à part
 
-### Tables à créer (`database/schema.sql`)
+### Tables créées (`database/schema.sql`)
 
-- [X] `roles(id, nom)` : 4 lignes (utilisateur, veterinaire, gestionnaire, administrateur).
-- [X] `utilisateurs(id, nom, prenom, email UNIQUE, mot_de_passe, telephone, role_id, actif)`
-- [X] `proprietaires(id, nom, prenom, telephone, adresse, email)`
-- [X] `especes(id, nom)` · `races(id, nom, espece_id)`
-- [X] `animaux(id, nom, race_id, sexe, date_naissance)`
-- [ ] **`animal_proprietaire(animal_id, proprietaire_id, principal)`** – clé primaire `(animal_id, proprietaire_id)`
-- [ ] `rendez_vous(id, animal_id, proprietaire_id, veterinaire_id (→ utilisateurs), date_heure, motif, statut)`
-- [ ] `consultations(id, animal_id, veterinaire_id (→ utilisateurs), rendez_vous_id NULL, date, motif, symptomes, diagnostic, observations, poids)`
-- [ ] `prescriptions(id, consultation_id, recommandations)` · `lignes_prescription(id, prescription_id, medicament, dose, frequence, duree)`
-- [ ] `vaccins(id, nom)` · `vaccinations(id, animal_id, vaccin_id, veterinaire_id (→ utilisateurs), date_administration, date_rappel)`
-- [ ] `categories(id, nom, archive)` · `produits(id, nom, reference UNIQUE, categorie_id, prix, stock, seuil_alerte, archive)`
-- [ ] `commandes(id, proprietaire_id, date, statut)` · `lignes_commande(id, commande_id, produit_id, quantite, prix_unitaire)`
-- [ ] `paiements(id, commande_id, montant, date, mode)`
-- [ ] `journal_actions(id, utilisateur_id, action, table_cible, cible_id, date)`
+- [X] `roles(id_role, nom)` : 4 lignes (VETERINAIRE, UTILISATEUR, GESTIONNAIRE, ADMINISTRATEUR).
+- [X] `utilisateurs(id_utilisateur, nom, prenom, mail UNIQUE, mdp)`
+- [X] `utilisateur_role(id_utilisateur, id_role)` : liaison utilisateurs ↔ rôles.
+- [X] `proprietaires(id_proprietaire, nom, prenom, telephone, adresse, mail)`
+- [X] `especes(id_espece, nom)` · `races(id_race, id_espece, nom)`
+- [X] `animaux(id_animal, nom, naissance, id_race, sexe)`
+- [X] `animal_proprio(id_animal_proprio, id_animal, id_proprietaire)` : liaison unique animal ↔ propriétaire, sans colonne `principal`.
+- [X] `veterinaires(id_veterinaire, id_utilisateur)` · `specialites(id_specialite, nom)` · `veto_specialite(id_veterinaire, id_specialite)`
+- [X] `rendezvous(id_rendezvous, id_animal, id_veterinaire, date_rendezvous, motif, statut)`
+- [X] `consultations(id_consultation, id_animal, id_veterinaire, date_consultation, symptomes, diagnostique, observations, prix_consultation)`
+- [X] `prescriptions(id_prescription, id_consultation, medicament, posologie, duree)`
+- [X] `vaccins(id_vaccin, nom, description)` · `vaccinations(id_vaccination, id_animal, id_vaccin, id_veterinaire, date_vaccination, date_rappel, observations)`
+- [X] `produits(id_produit, nom, description, prix_unitaire)`
+- [X] `ventes(id_vente, id_proprietaire, date_vente)` · `vente_lignes(id_vente_ligne, id_vente, id_produit, quantite, prix_unitaire)`
+- [X] `historique(id_historique, id_utilisateur, action, table_concernee, id_element, description, date_action)`
 
-Exemple pour la liaison animal ↔ propriétaires :
+Exemple réel de la liaison animal ↔ propriétaires :
 
 ```sql
-CREATE TABLE animal_proprietaire (
-  animal_id INTEGER NOT NULL REFERENCES animaux(id),
-  proprietaire_id INTEGER NOT NULL REFERENCES proprietaires(id),
-  principal INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (animal_id, proprietaire_id)
+CREATE TABLE animal_proprio (
+  id_animal_proprio INTEGER PRIMARY KEY AUTOINCREMENT,
+  id_animal INTEGER NOT NULL REFERENCES animaux(id_animal),
+  id_proprietaire INTEGER NOT NULL REFERENCES proprietaires(id_proprietaire),
+  UNIQUE (id_animal, id_proprietaire)
 );
 ```
 
-### Commandes de la base
+### Commandes SQLite de la base
 
 ```bash
 # Créer la base depuis les scripts
@@ -127,7 +128,7 @@ sqlite3 database/clinique.db "PRAGMA foreign_key_check;"
 
 - [ ] Dessiner le modèle → `docs/modele_donnees.png` (4190)
 - [ ] Écrire `database/schema.sql` avec types, clés, contraintes, index (4190)
-- [ ] Écrire `database/seed.sql` : 5 propriétaires, 8 animaux (dont 1 avec 2 propriétaires), 4 rôles, 2 vétérinaires (compte avec le rôle vétérinaire), produits… (4190)
+- [ ] Écrire `database/seed.sql` : propriétaires, animaux liés via `animal_proprio`, 4 rôles, utilisateurs vétérinaires via `veterinaires`, vaccins, produits et ventes… (4190)
 - [ ] Configurer la connexion PDO dans `app/Utils/DatabaseFactory.php` avec `ERRMODE_EXCEPTION` + clés étrangères (4190)
 - [ ] Mots de passe du seed hachés (`password_hash`) – générer via un petit script `database/generer_hash.php` (4190)
 
@@ -200,16 +201,16 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
 | Animaux (plusieurs propriétaires, fiche, historique médical)                                        | `app/Model/Animal.php`, `app/Controller/AnimalController.php`, `app/views/animaux/liste.php`, `app/views/animaux/detail.php`, `app/views/animaux/formulaire.php`, méthodes `ajouterProprietaire()`, `retirerProprietaire()` | **3929** |
 | Liste des vétérinaires et leurs consultations (filtre sur `utilisateurs` par rôle vétérinaire) | `app/Model/User.php`, méthodes `veterinaires()`, `app/Controller/VeterinarianController.php`, vues PHP `liste.php` / `detail.php`                                                                                               | **4190** |
-| Rendez-vous (créer, confirmer, annuler, honoré / non honoré, du jour)                              | `app/Model/Appointment.php`, `app/Controller/AppointmentController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                                    | **3929** |
+| Rendez-vous (`rendezvous`) | `app/Model/Appointment.php`, `app/Controller/AppointmentController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php` | **3929** |
 | Consultations                                                                                         | `app/Model/Consultation.php`, `app/Controller/ConsultationController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                                  | **4190** |
 | Prescriptions (plusieurs médicaments)                                                                | `app/Model/Prescription.php`, `app/Controller/PrescriptionController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                                  | **4190** |
 | Vaccinations et rappels à venir                                                                      | `app/Model/Vaccination.php`, `app/Controller/VaccinationController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                                    | **3929** |
-| Catégories et produits (stock faible)                                                                | `app/Model/Product.php`, `app/Controller/ProductController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                                            | **3929** |
-| Commandes et paiements (lignes, total, paiement partiel)                                              | `app/Model/Order.php`, `app/Controller/OrderController.php`, `app/Model/Payment.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                     | **4190** |
+| Produits (stock et prix unitaire) | Table `produits` ; `app/Model/Product.php`, `app/Controller/ProductController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php` | **3929** |
+| Ventes (lignes, quantités, prix unitaire) | Tables `ventes` et `vente_lignes` ; `app/Model/Sale.php`, `app/Controller/SaleController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php` | **4190** |
 | Utilisateurs (rôles, statut)                                                                         | `app/Model/User.php`, `app/Controller/UserController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                                                  | **3929** |
 | Profil et paramètres (changer mot de passe, vérifier l’ancien)                                     | `app/Controller/ProfileController.php`, `app/views/profil/` : `show.php`, `edit.php`, `change_password.php`                                                                                                                      | **3929** |
 | Tableau de bord (comptages, revenus, stock faible, période)                                          | `app/Controller/DashboardController.php`, `app/views/dashboard.php`                                                                                                                                                                    | **4190** |
-| Journal des actions et corbeille (restaurer)                                                          | `app/Utils/ActionJournal.php`, `app/Controller/TrashController.php`, vues PHP `journal.php`, `corbeille.php`                                                                                                                       | **4190** |
+| Journal des actions (`historique`) | Table `historique` ; `app/Utils/ActionJournal.php`, `app/Controller/TrashController.php`, vues PHP `journal.php`, `corbeille.php` | **4190** |
 
 ---
 
@@ -217,4 +218,4 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 
 1. 3929 fait la phase 1 pendant que 4190 fait la base (phase 2)
 2. Ensuite les phases 3, 4, 5 puis 6 (rendu de la séance)
-3. Après : animaux, rendez-vous, consultations, produits, commandes, tableau de bord
+3. Après : animaux, rendez-vous, consultations, produits, ventes, tableau de bord
