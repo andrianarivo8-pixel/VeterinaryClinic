@@ -126,11 +126,11 @@ sqlite3 database/clinique.db "PRAGMA foreign_key_check;"
 
 ### Tâches
 
-- [ ] Dessiner le modèle → `docs/modele_donnees.png` (4190)
-- [ ] Écrire `database/schema.sql` avec types, clés, contraintes, index (4190)
-- [ ] Écrire `database/seed.sql` : propriétaires, animaux liés via `animal_proprio`, 4 rôles, utilisateurs vétérinaires via `veterinaires`, vaccins, produits et ventes… (4190)
-- [ ] Configurer la connexion PDO dans `app/Utils/DatabaseFactory.php` avec `ERRMODE_EXCEPTION` + clés étrangères (4190)
-- [ ] Mots de passe du seed hachés (`password_hash`) – générer via un petit script `database/generer_hash.php` (4190)
+- [X] Dessiner le modèle → `docs/modele_donnees.png` (4190)
+- [X] Écrire `database/schema.sql` avec types, clés, contraintes, index (4190)
+- [X] Écrire `database/seed.sql` : propriétaires, animaux liés via `animal_proprio`, 4 rôles, utilisateurs vétérinaires via `veterinaires`, vaccins, produits et ventes… (4190)
+- [X] Configurer la connexion PDO dans `app/Utils/DatabaseFactory.php` avec `ERRMODE_EXCEPTION` + clés étrangères (4190)
+- [X] Mots de passe du seed hachés (`password_hash`) – générer via un petit script `database/generer_hash.php` (4190)
 
 ---
 
@@ -192,13 +192,13 @@ les noms génériques `clients`, `categories`, `orders`).
 
 ### Priorité 0 – terminer le niveau 1 avant les nouveaux modules
 
-| Tâche | Responsable | Condition de validation |
-|---|---|---|
-| Finaliser création, modification et archivage des propriétaires | 3929 | Formulaires, validation serveur, confirmation et tests passent |
-| Ajouter `AuthMiddleware`, `RoleMiddleware` et la page 403 | 4190 | Visiteur et rôle insuffisant refusés côté serveur |
-| Tester qu'un utilisateur ne peut pas modifier son propre rôle | 4190 | Test de sécurité documenté dans le suivi |
-| Vérifier la recréation de SQLite avec `schema.sql` et `seed.sql` | 4190 | Base recréée, clés étrangères contrôlées, comptes utilisables |
-| Mettre à jour README, suivi d'avancement et répartition réelle | Ensemble | Installation et parcours de démonstration reproductibles |
+| Tâche                                                                 | Responsable | Condition de validation                                              |
+| ---------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------- |
+| Finaliser création, modification et archivage des propriétaires      | 3929        | Formulaires, validation serveur, confirmation et tests passent       |
+| Ajouter `AuthMiddleware`, `RoleMiddleware` et la page 403          | 4190        | Visiteur et rôle insuffisant refusés côté serveur                |
+| Tester qu'un utilisateur ne peut pas modifier son propre rôle         | 4190        | Test de sécurité documenté dans le suivi                          |
+| Vérifier la recréation de SQLite avec `schema.sql` et `seed.sql` | 4190        | Base recréée, clés étrangères contrôlées, comptes utilisables |
+| Mettre à jour README, suivi d'avancement et répartition réelle      | Ensemble    | Installation et parcours de démonstration reproductibles            |
 
 ### Décisions à prendre avant les phases métier
 
