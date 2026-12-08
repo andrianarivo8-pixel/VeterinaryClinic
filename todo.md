@@ -168,10 +168,10 @@ Dans le fichier de suivi on parle de « clients », ici c'est les propriétaires
 
 ### 3929
 
-- [ ] `app/Controller/AuthController.php` : `formulaireInscription()`, `inscrire()`, `formulaireConnexion()`, `connecter()`, `deconnecter()`
-- [ ] Vues `app/views/auth/inscription.php`, `app/views/auth/connexion.php`
-- [ ] `password_hash()` / `password_verify()`, session démarrée dans `app/config/bootstrap.php`
-- [ ] Expiration de session + limitation des tentatives de connexion
+- [X] `app/Controller/AuthController.php` : `formulaireInscription()`, `inscrire()`, `formulaireConnexion()`, `connecter()`, `deconnecter()`
+- [X] Vues `app/views/auth/inscription.php`, `app/views/auth/connexion.php`
+- [X] `password_hash()` / `password_verify()`, session démarrée dans `app/config/bootstrap.php`
+- [X] Expiration de session + limitation des tentatives de connexion
 
 ### 4190
 

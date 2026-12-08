@@ -22,6 +22,7 @@ $filAriane = isset($fil_ariane) && is_array($fil_ariane) ? $fil_ariane : [];
         a { color:var(--accent); text-decoration:none; } a:hover { color:var(--accent-hover); text-decoration:underline; }
         header { border-bottom:1px solid var(--border); padding:1rem 1.5rem; display:flex; gap:1.5rem; align-items:center; justify-content:space-between; flex-wrap:wrap; background:var(--panel); }
         header .brand { font-weight:700; letter-spacing:.02em; color:var(--text); } header nav { display:flex; gap:1rem; font-size:.95rem; flex-wrap:wrap; }
+        .auth-card { max-width:520px; margin:0 auto; } .auth-card form { display:grid; gap:.45rem; } .auth-card input { background:var(--panel-alt); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:.6rem .75rem; font-size:.95rem; margin-bottom:.5rem; } .form-error { color:#ff9898; margin:.2rem 0 .6rem; }
         main { max-width:960px; margin:2rem auto; padding:0 1.5rem; }
         .breadcrumb { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; margin-bottom:1rem; font-size:.9rem; color:var(--muted); }
         .breadcrumb .sep { opacity:.6; } .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:1.5rem; margin-bottom:1rem; }

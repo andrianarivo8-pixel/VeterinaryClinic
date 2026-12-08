@@ -9,6 +9,7 @@
  */
 
 use App\Controller\HomeController;
+use App\Controller\AuthController;
 use App\Controller\PostController;
 use App\Controller\ProprietaireController;
 use App\Middleware\SecurityHeadersMiddleware;
@@ -20,6 +21,11 @@ $router->group('', function (Router $router) use ($config) {
 
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
     if (DatabaseFactory::isEnabled($config)) {
+        $router->get('/inscription', [AuthController::class, 'formulaireInscription']);
+        $router->post('/inscription', [AuthController::class, 'inscrire']);
+        $router->get('/connexion', [AuthController::class, 'formulaireConnexion']);
+        $router->post('/connexion', [AuthController::class, 'connecter']);
+        $router->post('/deconnexion', [AuthController::class, 'deconnecter']);
         $router->get('/proprietaires', [ProprietaireController::class, 'lister']);
         $router->get('/proprietaires/@id:[0-9]+', [ProprietaireController::class, 'afficher']);
 
