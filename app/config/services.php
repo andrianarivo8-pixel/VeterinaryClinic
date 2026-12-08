@@ -21,6 +21,7 @@ use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
 use flight\Session;
+use flight\template\View;
 use Tracy\Debugger;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
@@ -61,6 +62,18 @@ if (DatabaseFactory::isEnabled($config)) {
         return $db;
     });
 }
+
+// ---------------------------------------------------------------------------
+// PHP Views
+// ---------------------------------------------------------------------------
+$phpViewsPath = $projectRoot . $ds . 'app' . $ds . 'views';
+
+$phpView = new View($phpViewsPath);
+$phpView->extension = '.php';
+
+$app->map('phpView', function () use ($phpView) {
+    return $phpView;
+});
 
 // ---------------------------------------------------------------------------
 // Twig

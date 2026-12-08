@@ -13,6 +13,8 @@ use App\Controller\PostController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
+use App\Controller\ProprietaireController;
+
 
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
@@ -28,3 +30,13 @@ $router->group('', function (Router $router) use ($config) {
         });
     }
 }, [SecurityHeadersMiddleware::class]);
+
+//test
+$router->get('/test-php', function () use ($app) {
+    $app->phpView()->render('test/php', [
+        'titre' => 'Test des vues PHP'
+    ]);
+});
+
+$router->get('/test-creation', [ProprietaireController::class, 'testCreation']);
+$router->get('/test-modif', [ProprietaireController::class, 'testModification']);

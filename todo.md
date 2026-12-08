@@ -101,20 +101,20 @@ CREATE TABLE animal_proprietaire (
 
 ```bash
 # Créer la base depuis les scripts
-sqlite3 base/clinique.db < base/schema.sql
-sqlite3 base/clinique.db < base/seed.sql
+sqlite3 database/clinique.db < database/schema.sql
+sqlite3 database/clinique.db < database/seed.sql
 
 # Vérifier
-sqlite3 base/clinique.db ".tables"
-sqlite3 base/clinique.db ".schema animaux"
-sqlite3 base/clinique.db "SELECT * FROM proprietaires LIMIT 5;"
+sqlite3 database/clinique.db ".tables"
+sqlite3 database/clinique.db ".schema animaux"
+sqlite3 database/clinique.db "SELECT * FROM proprietaires LIMIT 5;"
 
 # Recréer la base de zéro (après modification du schéma)
-rm base/clinique.db
-sqlite3 base/clinique.db < base/schema.sql && sqlite3 base/clinique.db < base/seed.sql
+rm database/clinique.db
+sqlite3 database/clinique.db < database/schema.sql && sqlite3 database/clinique.db < database/seed.sql
 
 # Contrôler les clés étrangères
-sqlite3 base/clinique.db "PRAGMA foreign_key_check;"
+sqlite3 database/clinique.db "PRAGMA foreign_key_check;"
 ```
 
 > `PRAGMA foreign_keys = ON;` à exécuter **à chaque connexion** (en tête de `schema.sql` et dans `base.php`).
@@ -122,32 +122,31 @@ sqlite3 base/clinique.db "PRAGMA foreign_key_check;"
 ### Tâches
 
 - [ ] Dessiner le modèle → `docs/modele_donnees.png` (4190)
-- [ ] Écrire `base/schema.sql` avec types, clés, contraintes, index (4190)
-- [ ] Écrire `base/seed.sql` : 5 propriétaires, 8 animaux (dont 1 avec 2 propriétaires), 4 rôles, 2 vétérinaires (compte avec le rôle vétérinaire), produits… (4190)
-- [ ] Créer `app/config/base.php` : connexion PDO + `ERRMODE_EXCEPTION` + clés étrangères (4190)
-- [ ] Mots de passe du seed hachés (`password_hash`) – générer via un petit script `base/generer_hash.php` (4190)
+- [X] Écrire `base/schema.sql` avec types, clés, contraintes, index (4190)
+- [X] Écrire `base/seed.sql` : 5 propriétaires, 8 animaux (dont 1 avec 2 propriétaires), 4 rôles, 2 vétérinaires (compte avec le rôle vétérinaire), produits… (4190)
+- [ ] Mots de passe du seed hachés avec `password_hash()` (générés via PHP CLI)
 
 ---
 
 ## Phase 3 – Première entité de bout en bout : propriétaires (étape 6)
 
-Dans le fichier de suivi on parle de « clients », ici c'est les propriétaires.
+Dans le fichier de suivi on parle de « clients », ici c'est les **propriétaires**.
 
 ### 3929 – Lecture
 
-- [ ] `app/modeles/ModeleProprietaire.php` : `tous($page, $recherche)`, `trouver($id)`, `compter()`
-- [ ] `app/controleurs/ControleurProprietaires.php` : `lister()`, `afficher($id)`
-- [ ] Vue `vues/proprietaires/liste.php` (tableau, recherche nom/prénom/téléphone, tri)
+- [ ] `app/Model/Proprietaire.php` : `tous($page, $recherche)`, `trouver($id)`, `compter()`
+- [ ] `app/Controller/ProprietaireController.php` : `lister()`, `afficher($id)`
+- [ ] Vue `app/views/proprietaires/liste.php` (tableau, recherche nom/prénom/téléphone, tri)
 - [ ] **Pagination** (`LIMIT/OFFSET`, nombre de résultats)
-- [ ] Vue `vues/proprietaires/detail.php` (infos + animaux associés)
-- [ ] **Page 404** `vues/erreurs/404.php` pour identifiant inexistant (`Flight::notFound()`)
+- [ ] Vue `app/views/proprietaires/detail.php` (infos + animaux associés)
+- [ ] **Page 404** `app/views/erreurs/404.php` pour identifiant inexistant (`Flight::notFound()`)
 - [ ] Mise en page commune `vues/mise_en_page.php` (menu, fil d'Ariane)
 
 ### 4190 – Écriture
 
-- [ ] Méthodes du modèle : `creer($donnees)`, `modifier($id, $donnees)`, `archiver($id)`
-- [ ] Contrôleur : `formulaireCreation()`, `enregistrer()`, `formulaireModification($id)`, `mettreAJour($id)`, `archiver($id)`
-- [ ] Vue `vues/proprietaires/formulaire.php` (création + modification, erreurs près des champs, valeurs conservées)
+- [X] Méthodes du modèle : `creer($donnees)`, `modifier($id, $donnees)`
+- [ ] Contrôleur : `formulaireCreation()`, `enregistrer()`, `formulaireModification($id)`, `mettreAJour($id)`
+- [ ] Vue `app/views/proprietaires/formulaire.php` (création + modification, erreurs près des champs, valeurs conservées)
 - [ ] **Validation côté serveur** : `app/services/Validateur.php` (obligatoire, e-mail valide, téléphone)
 - [ ] **Suppression avec confirmation** : page `vues/proprietaires/confirmer_archivage.php`
 - [ ] Empêcher la double soumission (jeton de formulaire)
