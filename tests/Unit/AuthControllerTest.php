@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Controller\AuthController;
+use App\Utils\Config;
+use flight\database\SimplePdo;
+use flight\Engine;
+use flight\Session;
+use flight\net\Request;
+use flight\util\Collection;
+use PDO;
+use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\MockObject\MockObject;
+
+class AuthControllerTest extends TestCase
+{
+    private SimplePdo $db;
+    private Session $session;
+    private Config $config;
+
+    protected function setUp(): void
+    {
+        $this->db = new SimplePdo('sqlite::memory:', null, null, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]);
+        $this->db->exec('CREATE TABLE utilisateurs (id_utilisateur INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL, prenom TEXT NOT NULL, mail TEXT UNIQUE NOT NULL, mdp TEXT NOT NULL)');
+        $this->db->exec('CREATE TABLE roles (id_role INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT UNIQUE NOT NULL)');
+        $this->db->exec('CREATE TABLE utilisateur_role (id_utilisateur INTEGER NOT NULL, id_role INTEGER NOT NULL, PRIMARY KEY (id_utilisateur, id_role))');
+        $this->db->insert('roles', ['id_role' => 1, 'nom' => 'UTILISATEUR']);
+        $this->session = new Session(['test_mode' => true, 'auto_commit' => false]);
+        $this->config = new Config(['app' => ['base_url' => '/'], 'session' => ['lifetime' => 1800, 'login_max_attempts' => 2]]);
+    }
+
+    public function testInscriptionCreeUnUtilisateurEtSonRole(): void
+    {
+        $app = $this->appWithData([
+            'nom' => 'Rabe', 'prenom' => 'Marie', 'mail' => 'marie@example.mg',
+            'mdp' => 'motdepasse', 'confirmation' => 'motdepasse', 'csrf_token' => '',
+        ]);
+        $controller = new AuthController($app, $this->db, $this->session, $this->config);
+        $token = $controller->csrfToken();
+        $this->setRequestData($app, [
+            'nom' => 'Rabe', 'prenom' => 'Marie', 'mail' => 'marie@example.mg',
+            'mdp' => 'motdepasse', 'confirmation' => 'motdepasse', 'csrf_token' => $token,
+        ]);
+        $app->expects($this->once())->method('redirect')->with('/connexion');
+
+        $controller->inscrire();
+
+        $user = $this->db->fetchRow('SELECT * FROM utilisateurs WHERE mail = ?', ['marie@example.mg']);
+        self::assertNotNull($user);
+        $userData = $user->getData();
+        self::assertTrue(password_verify('motdepasse', (string) $userData['mdp']));
+        $role = $this->db->fetchRow('SELECT id_role FROM utilisateur_role WHERE id_utilisateur = ?', [(int) $userData['id_utilisateur']]);
+        self::assertNotNull($role);
+        self::assertSame(1, (int) $role->getData()['id_role']);
+    }
+
+    public function testConnexionRegeneratesSessionAndExpire(): void
+    {
+        $this->db->insert('utilisateurs', [
+            'nom' => 'Rabe', 'prenom' => 'Marie', 'mail' => 'marie@example.mg',
+            'mdp' => password_hash('motdepasse', PASSWORD_DEFAULT),
+        ]);
+        $app = $this->appWithData([]);
+        $controller = new AuthController($app, $this->db, $this->session, $this->config);
+        $token = $controller->csrfToken();
+        $this->setRequestData($app, ['mail' => 'marie@example.mg', 'mdp' => 'motdepasse', 'csrf_token' => $token]);
+        $app->expects($this->once())->method('redirect')->with('/');
+
+        $controller->connecter();
+
+        self::assertTrue($controller->estConnecte());
+        $this->session->set('auth_expires_at', time() - 1);
+        self::assertFalse($controller->estConnecte());
+    }
+
+    public function testDeuxEchecsBloqueLaTroisiemeTentative(): void
+    {
+        $app = $this->appWithData([]);
+        $controller = new AuthController($app, $this->db, $this->session, $this->config);
+        $token = $controller->csrfToken();
+        $this->setRequestData($app, ['mail' => 'inconnu@example.mg', 'mdp' => 'incorrect', 'csrf_token' => $token]);
+        $app->expects($this->exactly(3))->method('render')->with('auth/connexion', $this->isType('array'));
+
+        $controller->connecter();
+        $controller->connecter();
+        $controller->connecter();
+    }
+
+    /**
+     * @param array<string,string> $data
+     * @return Engine&MockObject
+     */
+    private function appWithData(array $data): Engine
+    {
+        $request = new Request();
+        $request->data = new Collection($data);
+        $app = $this->getMockBuilder(Engine::class)->disableOriginalConstructor()->addMethods(['render', 'redirect', 'request'])->getMock();
+        $app->method('request')->willReturn($request);
+        return $app;
+    }
+
+    /** @param array<string,string> $data */
+    private function setRequestData(Engine $app, array $data): void
+    {
+        $request = $app->request();
+        $request->data = new Collection($data);
+    }
+}

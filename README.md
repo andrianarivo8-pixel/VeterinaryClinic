@@ -32,8 +32,6 @@ composer install
 php -S localhost:8000 -t public/
 ```
 
-
-
 ## Entrer les tables et les données :
 
 ```

@@ -4,7 +4,7 @@
  * Services + Dice DI wiring.
  *
  * Bootstrap (web) provides:
- *   @var \flight\Engine<object> $app
+ *   @var \flight\Engine $app
  *   @var \App\Utils\Config      $config
  *   @var string                 $projectRoot
  *   @var string                 $ds
@@ -23,8 +23,6 @@ use flight\Engine;
 use flight\Session;
 use flight\template\View;
 use Tracy\Debugger;
-use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
 
 // Runway loads config.php then services.php for config:get/set. No Engine yet.
 if (!isset($app) || !($app instanceof Engine) || !($config instanceof Config)) {
@@ -131,7 +129,6 @@ $container = new Dice();
 $substitutions = [
     Engine::class => $app,
     Config::class => $config,
-    Environment::class => $twig,
     Session::class => $session,
 ];
 
@@ -145,7 +142,6 @@ $container = $container->addRule('*', [
 
 // Shared rules for classes resolved by name (belt + suspenders)
 $container = $container->addRule(Config::class, ['shared' => true]);
-$container = $container->addRule(Environment::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
@@ -155,7 +151,29 @@ $app->registerContainerHandler(function ($class, $params) use ($container) {
     return $container->create($class, $params);
 });
 
-// Helper for non-route code: $app->make(SomeClass::class)
+// Helper for non-route code: $app->map(SomeClass::class)
 $app->map('make', function ($class, $params = []) use ($container) {
     return $container->create($class, $params);
+});
+
+// ---------------------------------------------------------------------------
+// PHP views
+// ---------------------------------------------------------------------------
+$app->view()->set([
+    'base_url' => $config->baseUrl(),
+    'app_env' => $config->env(),
+    'csp_nonce' => $nonce,
+]);
+
+$app->map('notFound', function () use ($app) {
+    $app->response()
+        ->clearBody()
+        ->status(404);
+    $app->render('erreurs/404', [
+        'title' => 'Page introuvable (404) — Docteur Pet',
+        'fil_ariane' => [
+            ['libelle' => 'Accueil', 'url' => ''],
+            ['libelle' => 'Page introuvable'],
+        ],
+    ]);
 });

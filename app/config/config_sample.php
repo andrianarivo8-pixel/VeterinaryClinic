@@ -34,6 +34,8 @@ return [
     ],
     'session' => [
         'prefix' => 'flight_sess_',
+        'lifetime' => 1800,
+        'login_max_attempts' => 5,
         // null = system temp /flight_sessions (see flightphp/session docs)
         'save_path' => null,
     ],

@@ -8,17 +8,21 @@ Binôme : 3929 (initialisation, pages, connexion) et 4190 (base de données, par
 
 ```
 clinique/
-├── public/index.php            # point d'entrée Flight
+├── public/index.php            # point d’entrée Flight
 ├── app/
-│   ├── config/base.php        # connexion PDO
-│   ├── config/routes.php      # toutes les routes
-│   ├── controleurs/           # ControleurProprietaires.php, ...
-│   ├── modeles/               # ModeleProprietaire.php, ...
-│   ├── vues/                  # mise_en_page.php, proprietaires/liste.php, ...
-│   └── intergiciels/          # IntergicielAuth.php, IntergicielRole.php
-├── base/schema.sql, base/seed.sql, base/clinique.db
-├── docs/maquettes/, docs/modele_donnees.png, docs/droits_roles.md
-├── README.md, .gitignore, avancement.md  (le fichier d'avancement à rendre)
+│   ├── config/                # bootstrap.php, routes.php, services.php, config.php
+│   ├── Controller/            # ProprietaireController.php, ...
+│   ├── Model/                 # Proprietaire.php, ...
+│   ├── views/                 # layout.php, proprietaires/liste.php, ...
+│   ├── Middleware/            # AuthMiddleware.php, RoleMiddleware.php
+│   └── Utils/                 # Config.php, DatabaseFactory.php, ...
+├── database/schema.sql
+├── database/seed.sql
+├── migrations/
+├── tests/Unit/
+├── docs/maquettes/
+├── README.md
+└── SECURITY.md
 ```
 
 ---
@@ -29,7 +33,7 @@ clinique/
 
 - [X] Choisir le contexte : **Docteur Pet**, nom du projet
 - [X] Créer le dépôt Git, ajouter 4190 comme collaborateur
-- [X] `.gitignore` : `vendor/`, `base/clinique.db`(etu4190)
+- [X] `.gitignore` : `vendor/`, `database/clinique.db` (4190)
 - [X] Écrire les règles de travail (branches, commits) dans `README.md`
 - [X] Remplir l'identité du binôme dans `avancement.md`
 
@@ -65,39 +69,40 @@ clinique/
 
 ### Choix pour la base (à écrire dans `avancement.md`)
 
-- Un animal peut avoir plusieurs propriétaires (un couple par exemple), donc table de liaison `animal_proprietaire`
-- Suppression logique (colonne `archive`) pour propriétaires, animaux et produits, on garde toujours l'historique médical
+- Un animal peut avoir plusieurs propriétaires (un couple par exemple), donc table de liaison réelle `animal_proprio`
+- Suppression logique prévue avec une future colonne `archive` pour les entités concernées ; le schéma actuel ne possède pas encore cette colonne
 - Les statuts sont juste une colonne `statut`, pas de table à part
 
-### Tables à créer (`base/schema.sql`)
+### Tables créées (`database/schema.sql`)
 
-- [X] `roles(id, nom)` : 4 lignes (utilisateur, veterinaire, gestionnaire, administrateur).
-- [X] `utilisateurs(id, nom, prenom, email UNIQUE, mot_de_passe, telephone, role_id, actif)`
-- [X] `proprietaires(id, nom, prenom, telephone, adresse, email)`
-- [X] `especes(id, nom)` · `races(id, nom, espece_id)`
-- [X] `animaux(id, nom, race_id, sexe, date_naissance)`
-- [ ] **`animal_proprietaire(animal_id, proprietaire_id, principal)`** – clé primaire `(animal_id, proprietaire_id)`
-- [ ] `rendez_vous(id, animal_id, proprietaire_id, veterinaire_id (→ utilisateurs), date_heure, motif, statut)`
-- [ ] `consultations(id, animal_id, veterinaire_id (→ utilisateurs), rendez_vous_id NULL, date, motif, symptomes, diagnostic, observations, poids)`
-- [ ] `prescriptions(id, consultation_id, recommandations)` · `lignes_prescription(id, prescription_id, medicament, dose, frequence, duree)`
-- [ ] `vaccins(id, nom)` · `vaccinations(id, animal_id, vaccin_id, veterinaire_id (→ utilisateurs), date_administration, date_rappel)`
-- [ ] `categories(id, nom, archive)` · `produits(id, nom, reference UNIQUE, categorie_id, prix, stock, seuil_alerte, archive)`
-- [ ] `commandes(id, proprietaire_id, date, statut)` · `lignes_commande(id, commande_id, produit_id, quantite, prix_unitaire)`
-- [ ] `paiements(id, commande_id, montant, date, mode)`
-- [ ] `journal_actions(id, utilisateur_id, action, table_cible, cible_id, date)`
+- [X] `roles(id_role, nom)` : 4 lignes (VETERINAIRE, UTILISATEUR, GESTIONNAIRE, ADMINISTRATEUR).
+- [X] `utilisateurs(id_utilisateur, nom, prenom, mail UNIQUE, mdp)`
+- [X] `utilisateur_role(id_utilisateur, id_role)` : liaison utilisateurs ↔ rôles.
+- [X] `proprietaires(id_proprietaire, nom, prenom, telephone, adresse, mail)`
+- [X] `especes(id_espece, nom)` · `races(id_race, id_espece, nom)`
+- [X] `animaux(id_animal, nom, naissance, id_race, sexe)`
+- [X] `animal_proprio(id_animal_proprio, id_animal, id_proprietaire)` : liaison unique animal ↔ propriétaire, sans colonne `principal`.
+- [X] `veterinaires(id_veterinaire, id_utilisateur)` · `specialites(id_specialite, nom)` · `veto_specialite(id_veterinaire, id_specialite)`
+- [X] `rendezvous(id_rendezvous, id_animal, id_veterinaire, date_rendezvous, motif, statut)`
+- [X] `consultations(id_consultation, id_animal, id_veterinaire, date_consultation, symptomes, diagnostique, observations, prix_consultation)`
+- [X] `prescriptions(id_prescription, id_consultation, medicament, posologie, duree)`
+- [X] `vaccins(id_vaccin, nom, description)` · `vaccinations(id_vaccination, id_animal, id_vaccin, id_veterinaire, date_vaccination, date_rappel, observations)`
+- [X] `produits(id_produit, nom, description, prix_unitaire)`
+- [X] `ventes(id_vente, id_proprietaire, date_vente)` · `vente_lignes(id_vente_ligne, id_vente, id_produit, quantite, prix_unitaire)`
+- [X] `historique(id_historique, id_utilisateur, action, table_concernee, id_element, description, date_action)`
 
-Exemple pour la liaison animal ↔ propriétaires :
+Exemple réel de la liaison animal ↔ propriétaires :
 
 ```sql
-CREATE TABLE animal_proprietaire (
-  animal_id INTEGER NOT NULL REFERENCES animaux(id),
-  proprietaire_id INTEGER NOT NULL REFERENCES proprietaires(id),
-  principal INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (animal_id, proprietaire_id)
+CREATE TABLE animal_proprio (
+  id_animal_proprio INTEGER PRIMARY KEY AUTOINCREMENT,
+  id_animal INTEGER NOT NULL REFERENCES animaux(id_animal),
+  id_proprietaire INTEGER NOT NULL REFERENCES proprietaires(id_proprietaire),
+  UNIQUE (id_animal, id_proprietaire)
 );
 ```
 
-### Commandes de la base
+### Commandes SQLite de la base
 
 ```bash
 # Créer la base depuis les scripts
@@ -117,7 +122,7 @@ sqlite3 database/clinique.db < database/schema.sql && sqlite3 database/clinique.
 sqlite3 database/clinique.db "PRAGMA foreign_key_check;"
 ```
 
-> `PRAGMA foreign_keys = ON;` à exécuter **à chaque connexion** (en tête de `schema.sql` et dans `base.php`).
+> `PRAGMA foreign_keys = ON;` à exécuter **à chaque connexion** (dans `database/schema.sql` et via `App\Utils\DatabaseFactory`).
 
 ### Tâches
 
@@ -125,6 +130,8 @@ sqlite3 database/clinique.db "PRAGMA foreign_key_check;"
 - [X] Écrire `base/schema.sql` avec types, clés, contraintes, index (4190)
 - [X] Écrire `base/seed.sql` : 5 propriétaires, 8 animaux (dont 1 avec 2 propriétaires), 4 rôles, 2 vétérinaires (compte avec le rôle vétérinaire), produits… (4190)
 - [ ] Mots de passe du seed hachés avec `password_hash()` (générés via PHP CLI)
+
+  ================================================================
 
 ---
 
@@ -134,27 +141,27 @@ Dans le fichier de suivi on parle de « clients », ici c'est les **propriétair
 
 ### 3929 – Lecture
 
-- [ ] `app/Model/Proprietaire.php` : `tous($page, $recherche)`, `trouver($id)`, `compter()`
-- [ ] `app/Controller/ProprietaireController.php` : `lister()`, `afficher($id)`
-- [ ] Vue `app/views/proprietaires/liste.php` (tableau, recherche nom/prénom/téléphone, tri)
-- [ ] **Pagination** (`LIMIT/OFFSET`, nombre de résultats)
-- [ ] Vue `app/views/proprietaires/detail.php` (infos + animaux associés)
-- [ ] **Page 404** `app/views/erreurs/404.php` pour identifiant inexistant (`Flight::notFound()`)
-- [ ] Mise en page commune `vues/mise_en_page.php` (menu, fil d'Ariane)
+- [X] `app/Model/Proprietaire.php` : `tous($page, $recherche)`, `trouver($id)`, `compter()`
+- [X] `app/Controller/ProprietaireController.php` : `lister()`, `afficher($id)`
+- [X] Vue `app/views/proprietaires/liste.php` (tableau, recherche nom/prénom/téléphone, tri)
+- [X] **Pagination** (`LIMIT/OFFSET`, nombre de résultats)
+- [X] Vue `app/views/proprietaires/detail.php` (infos + animaux associés)
+- [X] **Page 404** `app/views/erreurs/404.php` pour identifiant inexistant (`$app->halt()` / retour 404)
+- [X] Mise en page commune `app/views/layout.php` (menu, fil d’Ariane)
 
 ### 4190 – Écriture
 
-- [X] Méthodes du modèle : `creer($donnees)`, `modifier($id, $donnees)`
-- [ ] Contrôleur : `formulaireCreation()`, `enregistrer()`, `formulaireModification($id)`, `mettreAJour($id)`
+- [ ] Méthodes du modèle `app/Model/Proprietaire.php` : `creer($donnees)`, `modifier($id, $donnees)`, `archiver($id)`
+- [ ] Contrôleur `app/Controller/ProprietaireController.php` : `formulaireCreation()`, `enregistrer()`, `formulaireModification($id)`, `mettreAJour($id)`, `archiver($id)`
 - [ ] Vue `app/views/proprietaires/formulaire.php` (création + modification, erreurs près des champs, valeurs conservées)
-- [ ] **Validation côté serveur** : `app/services/Validateur.php` (obligatoire, e-mail valide, téléphone)
-- [ ] **Suppression avec confirmation** : page `vues/proprietaires/confirmer_archivage.php`
+- [ ] **Validation côté serveur** : `app/Utils/Validator.php` (obligatoire, e-mail valide, téléphone)
+- [ ] **Suppression avec confirmation** : page `app/views/proprietaires/confirmer_archivage.php`
 - [ ] Empêcher la double soumission (jeton de formulaire)
 
 ### Ensemble
 
 - [ ] Expliquer nos choix techniques dans `avancement.md` (organisation, erreurs, validation)
-- [ ] Remplir le tableau d'étape 6 (qui a fait quoi, dates)
+- [ ] Remplir le tableau d’étape 6 (qui a fait quoi, dates)
 
 ---
 
@@ -162,63 +169,185 @@ Dans le fichier de suivi on parle de « clients », ici c'est les **propriétair
 
 ### 3929
 
-- [ ] `ControleurAuth.php` : `formulaireInscription()`, `inscrire()`, `formulaireConnexion()`, `connecter()`, `deconnecter()`
-- [ ] Vues `vues/auth/inscription.php`, `vues/auth/connexion.php`
-- [ ] `password_hash()` / `password_verify()`, session démarrée dans `index.php`
-- [ ] Expiration de session + limitation des tentatives de connexion
+- [X] `app/Controller/AuthController.php` : `formulaireInscription()`, `inscrire()`, `formulaireConnexion()`, `connecter()`, `deconnecter()`
+- [X] Vues `app/views/auth/inscription.php`, `app/views/auth/connexion.php`
+- [X] `password_hash()` / `password_verify()`, session démarrée dans `app/config/bootstrap.php`
+- [X] Expiration de session + limitation des tentatives de connexion
 
 ### 4190
 
-- [ ] `app/intergiciels/IntergicielAuth.php` : refuse si non connecté
-- [ ] `app/intergiciels/IntergicielRole.php` : `exiger('gestionnaire')` sur chaque route
+- [ ] `app/Middleware/AuthMiddleware.php` : refuse si non connecté
+- [ ] `app/Middleware/RoleMiddleware.php` : `exiger('gestionnaire')` sur chaque route
 - [ ] Empêcher un utilisateur de changer son propre rôle
-- [ ] Page `vues/erreurs/403.php`
-- [ ] **Test de sécurité** : changer l'identifiant dans l'adresse, accéder à une route admin en visiteur → noter le résultat dans `avancement.md`
+- [ ] Page `app/views/erreurs/403.php`
+- [ ] **Test de sécurité** : changer l’identifiant dans l’adresse, accéder à une route administrateur en visiteur → noter le résultat dans `avancement.md`
 
 ---
+
+## Plan de reprise après l'avancement du 08/12/2026
+
+Le fichier `Flightphp-Avancement-20261208.md` sert de grille de rendu. Le
+présent projet conserve toutefois ses noms et ses choix réels :
+`proprietaires`, `animaux`, `produits`, `ventes` et `vente_lignes` (et non
+les noms génériques `clients`, `categories`, `orders`).
+
+### Priorité 0 – terminer le niveau 1 avant les nouveaux modules
+
+| Tâche                                                                 | Responsable | Condition de validation                                              |
+| ---------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------- |
+| Finaliser création, modification et archivage des propriétaires      | 3929        | Formulaires, validation serveur, confirmation et tests passent       |
+| Ajouter `AuthMiddleware`, `RoleMiddleware` et la page 403          | 4190        | Visiteur et rôle insuffisant refusés côté serveur                |
+| Tester qu'un utilisateur ne peut pas modifier son propre rôle         | 4190        | Test de sécurité documenté dans le suivi                          |
+| Vérifier la recréation de SQLite avec `schema.sql` et `seed.sql` | 4190        | Base recréée, clés étrangères contrôlées, comptes utilisables |
+| Mettre à jour README, suivi d'avancement et répartition réelle      | Ensemble    | Installation et parcours de démonstration reproductibles            |
+
+### Décisions à prendre avant les phases métier
+
+- [ ] Confirmer que le vétérinaire possède un compte avec le rôle `VETERINAIRE` et une fiche `veterinaires` séparée.
+- [ ] Confirmer que les ventes concernent les produits uniquement ; la facturation des consultations est reportée ou intégrée explicitement.
+- [ ] Décider si catégories, fournisseurs, mouvements de stock, factures et paiements restent hors périmètre. Ne pas créer ces tables sans décision du binôme.
+- [ ] Décider les règles d'archivage : conserver l'historique médical d'un animal et éviter les suppressions incohérentes des données liées.
+- [ ] Choisir les comptes de démonstration à documenter sans mettre de secret réel dans Git.
 
 ## Phase 5 – Maquettes et retours visuels (étape 8)
 
 - [ ] Croquis des écrans principaux dans `docs/maquettes/` (ensemble)
 - [ ] Couleurs, police, composants : `public/css/style.css` + décisions dans `avancement.md` (3929)
-- [ ] Messages flash succès / erreur : `app/services/Messages.php` (4190)
-- [ ] État « liste vide » : `vues/composants/liste_vide.php` (3929)
+- [ ] Messages flash succès / erreur : `app/Utils/FlashMessages.php` (4190)
+- [ ] État « liste vide » : `app/views/composants/liste_vide.php` (3929)
 - [ ] Indicateur de chargement / retour après action (4190)
 
 ---
 
-## Phase 6 – Jalon de fin de séance (étape 9)
+## Répartition synthétique des modules métier
 
-- [ ] `README.md` : installation (`composer install`), création de la base, lancement (3929)
-- [ ] Base créée par script, liste des propriétaires affichée depuis la base (4190)
-- [ ] Historique de commits lisible, adresse du dernier commit dans `avancement.md` (ensemble)
-- [ ] Remplir le journal de séance et la répartition globale (ensemble)
+Pour chaque module, reprendre la même organisation que pour les propriétaires : `app/Model/`, `app/Controller/`, vues PHP `liste / detail / formulaire`, archivage ou annulation, droits par rôle.
 
----
+| Module                                                                                                | Fichiers principaux                                                                                                                                                                                                                        | Qui            |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| Animaux (plusieurs propriétaires, fiche, historique médical)                                        | `app/Model/Animal.php`, `app/Controller/AnimalController.php`, `app/views/animaux/liste.php`, `app/views/animaux/detail.php`, `app/views/animaux/formulaire.php`, méthodes `ajouterProprietaire()`, `retirerProprietaire()` | **3929** |
+| Liste des vétérinaires et leurs consultations (filtre sur `utilisateurs` par rôle vétérinaire) | `app/Model/User.php`, méthodes `veterinaires()`, `app/Controller/VeterinarianController.php`, vues PHP `liste.php` / `detail.php`                                                                                               | **4190** |
+| Rendez-vous (`rendezvous`)                                                                          | `app/Model/Appointment.php`, `app/Controller/AppointmentController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                                    | **3929** |
+| Consultations                                                                                         | `app/Model/Consultation.php`, `app/Controller/ConsultationController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                                  | **4190** |
+| Prescriptions (plusieurs médicaments)                                                                | `app/Model/Prescription.php`, `app/Controller/PrescriptionController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                                  | **4190** |
+| Vaccinations et rappels à venir                                                                      | `app/Model/Vaccination.php`, `app/Controller/VaccinationController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                                    | **3929** |
+| Produits (stock et prix unitaire)                                                                     | Table `produits` ; `app/Model/Product.php`, `app/Controller/ProductController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                       | **3929** |
+| Ventes (lignes, quantités, prix unitaire)                                                            | Tables `ventes` et `vente_lignes` ; `app/Model/Sale.php`, `app/Controller/SaleController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                          | **4190** |
+| Utilisateurs (rôles, statut)                                                                         | `app/Model/User.php`, `app/Controller/UserController.php`, vues PHP `liste.php`, `detail.php`, `formulaire.php`                                                                                                                  | **3929** |
+| Profil et paramètres (changer mot de passe, vérifier l’ancien)                                     | `app/Controller/ProfileController.php`, `app/views/profil/` : `show.php`, `edit.php`, `change_password.php`                                                                                                                      | **3929** |
+| Tableau de bord (comptages, revenus, stock faible, période)                                          | `app/Controller/DashboardController.php`, `app/views/dashboard.php`                                                                                                                                                                    | **4190** |
+| Journal des actions (`historique`)                                                                  | Table `historique` ; `app/Utils/ActionJournal.php`, `app/Controller/TrashController.php`, vues PHP `journal.php`, `corbeille.php`                                                                                                | **4190** |
 
-## Phase 7 – Modules métier suivants
+## Phase 6 – Validation du rendu et préparation de la démonstration (étapes 9 et 10)
 
-Pour chaque module on refait la même chose que pour les propriétaires : `Modele…`, `Controleur…`, vues `liste / detail / formulaire`, archivage ou annulation, droits par rôle.
+### 3929
 
-| Module                                                                                                | Fichiers principaux                                                                                             | Qui            |
-| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------- |
-| Animaux (plusieurs propriétaires, fiche, historique médical)                                        | `ModeleAnimal.php`, `ControleurAnimaux.php`, méthodes `ajouterProprietaire()`, `retirerProprietaire()` | **3929** |
-| Liste des vétérinaires et leurs consultations (filtre sur `utilisateurs` par rôle vétérinaire) | `ModeleUtilisateur.php` : `veterinaires()`, `ControleurVeterinaires.php`                                  | **4190** |
-| Rendez-vous (créer, confirmer, annuler, honoré / non honoré, du jour)                              | `ModeleRendezVous.php`, `ControleurRendezVous.php`                                                          | **3929** |
-| Consultations                                                                                         | `ModeleConsultation.php`, `ControleurConsultations.php`                                                     | **4190** |
-| Prescriptions (plusieurs médicaments)                                                                | `ModelePrescription.php`, `ControleurPrescriptions.php`                                                     | **4190** |
-| Vaccinations et rappels à venir                                                                      | `ModeleVaccination.php`, `ControleurVaccinations.php`                                                       | **3929** |
-| Catégories et produits (stock faible)                                                                | `ModeleProduit.php`, `ControleurProduits.php`                                                               | **3929** |
-| Commandes et paiements (lignes, total, paiement partiel)                                              | `ModeleCommande.php`, `ControleurCommandes.php`, `ModelePaiement.php`                                     | **4190** |
-| Utilisateurs (rôles, statut)                                                                         | `ControleurUtilisateurs.php`                                                                                  | **3929** |
-| Profil et paramètres (changer mot de passe, vérifier l'ancien)                                      | `ControleurProfil.php`, `vues/profil/`                                                                      | **3929** |
-| Tableau de bord (comptages, revenus, stock faible, période)                                          | `ControleurTableauBord.php`, `vues/tableau_bord.php`                                                        | **4190** |
-| Journal des actions et corbeille (restaurer)                                                          | `ServiceJournal.php`, `ControleurCorbeille.php`                                                             | **4190** |
+- [ ] Finaliser la charte : couleurs, boutons, champs, tableaux et messages dans `public/css/style.css`.
+- [ ] Vérifier l'affichage mobile des écrans d'authentification, propriétaires, animaux, rendez-vous et profil.
+- [ ] Préparer les maquettes dans `docs/maquettes/` et vérifier leur correspondance avec les vues.
+- [ ] Préparer le scénario utilisateur : inscription, connexion, propriétaire, animal, retour à la liste et profil.
 
----
+### 4190
+
+- [ ] Vérifier les totaux du tableau de bord avec les listes et les requêtes SQL.
+- [ ] Tester les refus 403, les données archivées et les actions interdites.
+- [ ] Vérifier `schema.sql`, `seed.sql`, les migrations et les comptes de démonstration.
+- [ ] Préparer le scénario gestionnaire/vétérinaire : consultation, prescription, produit et vente.
+
+### Ensemble
+
+- [ ] Faire un test complet sur une base SQLite recréée de zéro.
+- [ ] Corriger les liens morts, les erreurs 404, les traces techniques et les messages incompréhensibles.
+- [ ] Mettre à jour README, `SECURITY.md`, `avancement.md` et la section « Usage de l'IA ».
+- [ ] Exécuter `composer check`, corriger les tests et PHPStan, puis préparer le dernier commit.
+
+## Phase 7 – Détail des modules métier suivants
+
+### Animaux — 3929
+
+- [ ] Modèle `Animal` : liste paginée, recherche, filtres espèce/race/propriétaire, détail et archivage.
+- [ ] Contrôleur et routes : liste, détail, création, modification et archivage.
+- [ ] Vues `liste`, `detail`, `formulaire` avec plusieurs propriétaires.
+- [ ] Actions `ajouterProprietaire()` et `retirerProprietaire()` avec contrôle des doublons.
+- [ ] Liens vers consultations, vaccinations et historique médical depuis la fiche.
+- [ ] Tests du modèle, du contrôleur et des autorisations.
+
+### Vétérinaires et utilisateurs — 4190 puis 3929
+
+- [ ] 4190 : modèle `User`/vétérinaire et recherche des utilisateurs ayant le rôle VETERINAIRE.
+- [ ] 4190 : contrôleur et vues de consultation des vétérinaires et de leurs consultations.
+- [ ] 3929 : écran d'administration des utilisateurs, rôles et statut du compte.
+- [ ] 4190 : empêcher définitivement la modification de son propre rôle.
+- [ ] Ensemble : tests de visibilité selon le rôle.
+
+### Rendez-vous — 3929
+
+- [ ] Modèle `Appointment` : création, modification, recherche par date/vétérinaire/statut et annulation.
+- [ ] Contrôleur et vues `liste`, `detail`, `formulaire`.
+- [ ] Vérifier que l'animal, le propriétaire et le vétérinaire existent avant l'enregistrement.
+- [ ] Gérer les statuts prévu, confirmé, honoré, non honoré et annulé.
+- [ ] Tests de validation et d'accès.
+
+### Consultations et prescriptions — 4190
+
+- [ ] Modèle `Consultation` : création, modification, détail et historique par animal/vétérinaire.
+- [ ] Modèle `Prescription` : plusieurs médicaments, posologie et durée.
+- [ ] Contrôleurs et vues des consultations et prescriptions.
+- [ ] Vérifier les associations animal/vétérinaire/consultation côté serveur.
+- [ ] Tester qu'un rôle non vétérinaire ne peut pas modifier une consultation.
+
+### Vaccinations — 3929
+
+- [ ] Modèle `Vaccination` et recherche des rappels à venir.
+- [ ] Contrôleur et vues `liste`, `detail`, `formulaire`.
+- [ ] Vérifier l'animal, le vaccin et le vétérinaire avant insertion.
+- [ ] Afficher la date de rappel et l'historique depuis la fiche de l'animal.
+- [ ] Tests des dates et des droits.
+
+### Produits et ventes — 3929 puis 4190
+
+- [ ] 3929 : modèle, contrôleur et vues `Product` : liste, détail, création, modification, prix et stock faible.
+- [ ] 3929 : appliquer les droits de lecture/écriture selon la décision du binôme.
+- [ ] 4190 : modèle, contrôleur et vues `Sale` avec plusieurs lignes et quantités.
+- [ ] 4190 : copier le prix unitaire au moment de la vente et recalculer le total côté serveur.
+- [ ] Ensemble : empêcher une suppression incohérente d'un produit référencé dans une vente.
+
+### Profil et paramètres — 3929
+
+- [ ] `ProfileController` et vues `show`, `edit`, `change_password`.
+- [ ] Modifier nom, prénom, e-mail et téléphone sans accepter de champ rôle.
+- [ ] Changer le mot de passe uniquement après vérification de l'ancien.
+- [ ] Régénérer la session après changement sensible et tester les sessions expirées.
+
+### Tableau de bord — 4190
+
+- [ ] `DashboardController` et vue `dashboard.php`.
+- [ ] Afficher propriétaires, animaux, consultations du jour, rendez-vous en attente, revenus, ventes récentes et stock faible.
+- [ ] Ajouter le filtre de période et un graphique adapté.
+- [ ] Vérifier les totaux avec les listes et documenter la requête SQL principale dans l'avancement.
+
+### Journal et corbeille — 4190
+
+- [ ] `ActionJournal` pour créations, modifications, archivages, restaurations et changements de rôle.
+- [ ] `TrashController` et vues `journal.php`, `corbeille.php`.
+- [ ] Réserver suppression définitive et restauration à l'administrateur.
+- [ ] Conserver auteur, date, table concernée et identifiant de l'élément.
+- [ ] Tester les dépendances avant suppression définitive.
+
+### Règle commune à chaque module
+
+- [ ] Lire l'`AGENTS.md` du dossier avant toute modification.
+- [ ] Ajouter modèle, contrôleur, routes, vues, validation serveur et tests dans la même tâche.
+- [ ] Utiliser des requêtes préparées et échapper toutes les valeurs dans les vues.
+- [ ] Ajouter pagination, recherche et état vide lorsqu'il s'agit d'une liste.
+- [ ] Appliquer les droits côté serveur, pas uniquement en masquant un bouton.
+- [ ] Lancer `composer test` et `composer analyse` après chaque module.
 
 ## Dans quel ordre
 
-1. 3929 fait la phase 1 pendant que 4190 fait la base (phase 2)
-2. Ensuite les phases 3, 4, 5 puis 6 (rendu de la séance)
-3. Après : animaux, rendez-vous, consultations, produits, commandes, tableau de bord
+1. 3929 termine l'écriture des propriétaires pendant que 4190 termine l'authentification, les rôles et les protections de routes.
+2. Ensemble, valider le niveau 1, les décisions de périmètre et la base SQLite recréée.
+3. 3929 réalise les animaux, rendez-vous, vaccinations et profil ; 4190 réalise vétérinaires, consultations, prescriptions, ventes et sécurité métier.
+4. Ensemble, intégrer les messages, les listes, les retours visuels et les tests de parcours.
+5. 4190 réalise le tableau de bord, le journal et la corbeille ; 3929 finalise l'interface et les maquettes.
+6. Ensemble, exécuter la démonstration complète et renseigner le fichier d'avancement.
