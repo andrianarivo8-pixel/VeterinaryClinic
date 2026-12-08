@@ -37,6 +37,15 @@ if (file_exists($configPath) === false) {
 // Prefer instance over static facade for testability
 $app = Flight::app();
 
+// Escape helper available to every PHP view before layout rendering.
+if (!function_exists('escapeHtml')) {
+    /** @param mixed $value */
+    function escapeHtml($value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+}
+
 // Layer 2: literal config.php (Runway config:set / config:get safe)
 $fileConfig = require $configPath;
 

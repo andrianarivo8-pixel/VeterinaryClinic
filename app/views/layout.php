@@ -2,13 +2,6 @@
 
 declare(strict_types=1);
 
-/** @param mixed $value */
-if (!function_exists('escapeHtml')) {
-    function escapeHtml(mixed $value): string
-    {
-        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    }
-}
 
 $title = isset($title) ? (string) $title : 'Docteur Pet — Clinique vétérinaire';
 $baseUrl = isset($base_url) ? rtrim((string) $base_url, '/') . '/' : '/';

@@ -18,4 +18,11 @@ class BootstrapHardeningTest extends TestCase
         $this->assertStringContainsString("set('flight.allow_method_override', false)", $bootstrap);
         $this->assertStringContainsString("set('flight.views.restrict_to_path', true)", $bootstrap);
     }
+
+    public function testBootstrapDefinesEscapeHelperBeforeViews(): void
+    {
+        $bootstrap = file_get_contents(dirname(__DIR__, 2) . '/app/config/bootstrap.php');
+        $this->assertNotFalse($bootstrap);
+        $this->assertStringContainsString('function escapeHtml($value): string', $bootstrap);
+    }
 }
