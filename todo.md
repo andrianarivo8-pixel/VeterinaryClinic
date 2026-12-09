@@ -176,10 +176,10 @@ Dans le fichier de suivi on parle de « clients », ici c'est les **propriétair
 
 ### 4190
 
-- [ ] `app/Middleware/AuthMiddleware.php` : refuse si non connecté
-- [ ] `app/Middleware/RoleMiddleware.php` : `exiger('gestionnaire')` sur chaque route
+- [X] `app/Middleware/AuthMiddleware.php` : refuse si non connecté
+- [X] `app/Middleware/RoleMiddleware.php` : `exiger('gestionnaire')` sur chaque route
 - [ ] Empêcher un utilisateur de changer son propre rôle
-- [ ] Page `app/views/erreurs/403.php`
+- [X] Page `app/views/erreurs/403.php`
 - [ ] **Test de sécurité** : changer l’identifiant dans l’adresse, accéder à une route administrateur en visiteur → noter le résultat dans `avancement.md`
 
 ---
@@ -204,9 +204,9 @@ les noms génériques `clients`, `categories`, `orders`).
 ### Décisions à prendre avant les phases métier
 
 - [X] Confirmer que le vétérinaire possède un compte avec le rôle `VETERINAIRE` et une fiche `veterinaires` séparée.
-- [ ] Confirmer que les ventes concernent les produits uniquement ; la facturation des consultations est reportée ou intégrée explicitement.
-- [ ] Décider si catégories, fournisseurs, mouvements de stock, factures et paiements restent hors périmètre. Ne pas créer ces tables sans décision du binôme.
-- [ ] Décider les règles d'archivage : conserver l'historique médical d'un animal et éviter les suppressions incohérentes des données liées.
+- [X] Confirmer que les ventes concernent les produits uniquement ; la facturation des consultations est reportée ou intégrée explicitement.
+- [X] Décider si catégories, fournisseurs, mouvements de stock, factures et paiements restent hors périmètre. Ne pas créer ces tables sans décision du binôme.
+- [X] Décider les règles d'archivage : conserver l'historique médical d'un animal et éviter les suppressions incohérentes des données liées.
 - [ ] Choisir les comptes de démonstration à documenter sans mettre de secret réel dans Git.
 
 ## Phase 5 – Maquettes et retours visuels (étape 8)

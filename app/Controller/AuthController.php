@@ -149,7 +149,7 @@ class AuthController
         $this->session->set(self::SESSION_EXPIRES_AT, time() + $this->dureeSession());
         $this->session->delete(self::SESSION_LOGIN_ATTEMPTS);
 
-        $this->app->redirect($this->config->baseUrl());
+        $this->app->redirect($this->config->baseUrl() . 'proprietaires');
     }
 
     public function deconnecter(): void

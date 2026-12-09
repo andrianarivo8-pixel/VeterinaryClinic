@@ -15,9 +15,11 @@ use App\Controller\ProprietaireController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
+use App\Middleware\AuthMiddleware;
+use App\Middleware\RoleMiddleware;
 
 $router->group('', function (Router $router) use ($config) {
-    $router->get('/', [HomeController::class, 'index']);
+    // $router->get('/', [HomeController::class, 'index']);
 
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
     if (DatabaseFactory::isEnabled($config)) {
@@ -25,26 +27,6 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/inscription', [AuthController::class, 'inscrire']);
         $router->get('/connexion', [AuthController::class, 'formulaireConnexion']);
         $router->post('/connexion', [AuthController::class, 'connecter']);
-        $router->post('/deconnexion', [AuthController::class, 'deconnecter']);
-        $router->get('/proprietaires', [ProprietaireController::class, 'lister']);
-        $router->get('/proprietaires/@id:[0-9]+', [ProprietaireController::class, 'afficher']);
-        $router->get('/proprietaires/nouveau', [ProprietaireController::class, 'formulaireCreation']);
-        $router->post('/proprietaires/enregistrer', [ProprietaireController::class, 'enregistrer']);
-
-        $router->get(
-            '/proprietaires/@id:[0-9]+/modifier',
-            [ProprietaireController::class, 'formulaireModification']
-        );
-
-        $router->post(
-            '/proprietaires/@id:[0-9]+/modifier',
-            [ProprietaireController::class, 'mettreAJour']
-        );
-
-        $router->post(
-            '/proprietaires/@id:[0-9]+/archiver',
-            [ProprietaireController::class, 'archiver']
-        );
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
 
@@ -53,6 +35,31 @@ $router->group('', function (Router $router) use ($config) {
             $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
         });
     }
+    // Routes accessibles uniquement aux utilisateurs connectés
+    $router->group('', function (Router $router) {
+
+        $router->post('/deconnexion', [AuthController::class, 'deconnecter']);
+
+        $router->group('/proprietaires', function (Router $router) {
+
+            $router->get('', [ProprietaireController::class, 'lister']);
+            $router->get('/@id:[0-9]+', [ProprietaireController::class, 'afficher']);
+
+            $router->get('/nouveau', [ProprietaireController::class, 'formulaireCreation']);
+            $router->post('/enregistrer', [ProprietaireController::class, 'enregistrer']);
+
+            $router->get('/@id:[0-9]+/modifier', [ProprietaireController::class, 'formulaireModification']);
+            $router->post('/@id:[0-9]+/modifier', [ProprietaireController::class, 'mettreAJour']);
+
+            $router->post('/@id:[0-9]+/archiver', [ProprietaireController::class, 'archiver']);
+
+        }, [
+            function () {
+                $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);
+                $middleware->verifier('UTILISATEUR');
+            }
+        ]);
+    }, [AuthMiddleware::class]);
 }, [SecurityHeadersMiddleware::class]);
 
 //test
