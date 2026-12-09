@@ -7,11 +7,6 @@ namespace App\Controller;
 use App\Model\Proprietaire;
 use flight\database\SimplePdo;
 use flight\Engine;
-
-class ProprietaireController
-{
-    private $app;
-    private SimplePdo $db;
 use flight\util\Collection;
 
 class ProprietaireController
@@ -128,11 +123,10 @@ class ProprietaireController
         $this->app->redirect('/proprietaires');
     }
 
-    //en attente de la méthode trouver($id)
-    /* public function formulaireModification($id): void
+    public function formulaireModification($id): void
     {
         $proprietaireModel = new Proprietaire($this->db);
-        $proprietaire = $proprietaireModel->trouver($id);
+        $proprietaire = $proprietaireModel->trouver((int)$id);
 
         if (!$proprietaire) {
             $this->app->notFound();
@@ -142,10 +136,16 @@ class ProprietaireController
         $this->app->phpView()->render('proprietaires/formulaire', [
             'titre' => 'Modifier un propriétaire',
             'action' => '/proprietaires/' . $id . '/modifier',
-            'proprietaire' => $proprietaire,
+            'proprietaire' => [
+                'nom' => $proprietaire->nom,
+                'prenom' => $proprietaire->prenom,
+                'telephone' => $proprietaire->telephone,
+                'adresse' => $proprietaire->adresse,
+                'mail' => $proprietaire->mail
+            ],
             'erreurs' => []
         ]);
-    }*/
+    }
 
     public function mettreAJour($id): void
     {
@@ -191,7 +191,7 @@ class ProprietaireController
 
         $this->app->redirect('/proprietaires');
     }
-}
+
     public function lister(): void
     {
         $filtres = $this->extraireParametresListe($this->app->request()->query);
@@ -270,5 +270,19 @@ class ProprietaireController
         if ($filtres['ordre'] !== 'ASC') { $params['ordre'] = $filtres['ordre']; }
         if ($filtres['page'] > 1) { $params['page'] = $filtres['page']; }
         return http_build_query($params);
+    }
+    public function archiver($id): void
+    {
+        $id = (int) $id;
+
+        if ($id <= 0) {
+            $this->app->notFound();
+            return;
+        }
+
+        $proprietaire = new Proprietaire($this->db);
+        $proprietaire->archiver($id);
+
+        $this->app->redirect('/proprietaires');
     }
 }

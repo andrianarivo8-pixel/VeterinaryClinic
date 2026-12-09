@@ -41,9 +41,9 @@ CREATE TABLE proprietaires (
     prenom TEXT NOT NULL,
     telephone TEXT,
     adresse TEXT,
-    mail TEXT
+    mail TEXT,
+    archive INTEGER NOT NULL DEFAULT 0
 );
-
 
 -- =====================================
 -- 3. ESPECES, RACES ET ANIMAUX

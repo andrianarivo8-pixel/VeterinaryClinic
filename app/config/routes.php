@@ -15,8 +15,6 @@ use App\Controller\ProprietaireController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
-use App\Controller\ProprietaireController;
-
 
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
@@ -30,7 +28,23 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/deconnexion', [AuthController::class, 'deconnecter']);
         $router->get('/proprietaires', [ProprietaireController::class, 'lister']);
         $router->get('/proprietaires/@id:[0-9]+', [ProprietaireController::class, 'afficher']);
+        $router->get('/proprietaires/nouveau', [ProprietaireController::class, 'formulaireCreation']);
+        $router->post('/proprietaires/enregistrer', [ProprietaireController::class, 'enregistrer']);
 
+        $router->get(
+            '/proprietaires/@id:[0-9]+/modifier',
+            [ProprietaireController::class, 'formulaireModification']
+        );
+
+        $router->post(
+            '/proprietaires/@id:[0-9]+/modifier',
+            [ProprietaireController::class, 'mettreAJour']
+        );
+
+        $router->post(
+            '/proprietaires/@id:[0-9]+/archiver',
+            [ProprietaireController::class, 'archiver']
+        );
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
 

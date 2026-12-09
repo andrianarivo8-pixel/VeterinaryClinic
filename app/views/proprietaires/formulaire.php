@@ -1,4 +1,6 @@
-
+<?php
+require __DIR__ . '/../layout.php';
+?>
 <h1><?= htmlspecialchars($titre) ?></h1>
 
 <form action="<?= htmlspecialchars($action) ?>" method="POST">

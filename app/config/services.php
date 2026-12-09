@@ -76,7 +76,7 @@ $app->map('phpView', function () use ($phpView) {
 // ---------------------------------------------------------------------------
 // Twig
 // ---------------------------------------------------------------------------
-$viewsPath = $projectRoot . $ds . 'app' . $ds . 'views';
+/*$viewsPath = $projectRoot . $ds . 'app' . $ds . 'views';
 $twigCache = $projectRoot . $ds . 'app' . $ds . 'cache' . $ds . 'twig';
 if (!is_dir($twigCache)) {
     mkdir($twigCache, 0775, true);
@@ -102,7 +102,7 @@ $app->map('render', function (string $template, array $data = []) use ($app, $tw
     }
     $app->response()->write($twig->render($template, $data));
 });
-
+*/
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
 // ---------------------------------------------------------------------------
@@ -159,11 +159,17 @@ $app->map('make', function ($class, $params = []) use ($container) {
 // ---------------------------------------------------------------------------
 // PHP views
 // ---------------------------------------------------------------------------
-$app->view()->set([
+$variables = [
     'base_url' => $config->baseUrl(),
     'app_env' => $config->env(),
     'csp_nonce' => $nonce,
-]);
+];
+
+// Variables pour les vues Flight
+$app->view()->set($variables);
+
+// Variables pour nos vues PHP
+$phpView->set($variables);
 
 $app->map('notFound', function () use ($app) {
     $app->response()

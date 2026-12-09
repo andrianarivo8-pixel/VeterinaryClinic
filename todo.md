@@ -151,17 +151,17 @@ Dans le fichier de suivi on parle de « clients », ici c'est les **propriétair
 
 ### 4190 – Écriture
 
-- [ ] Méthodes du modèle `app/Model/Proprietaire.php` : `creer($donnees)`, `modifier($id, $donnees)`, `archiver($id)`
-- [ ] Contrôleur `app/Controller/ProprietaireController.php` : `formulaireCreation()`, `enregistrer()`, `formulaireModification($id)`, `mettreAJour($id)`, `archiver($id)`
-- [ ] Vue `app/views/proprietaires/formulaire.php` (création + modification, erreurs près des champs, valeurs conservées)
+- [X] Méthodes du modèle `app/Model/Proprietaire.php` : `creer($donnees)`, `modifier($id, $donnees)`, `archiver($id)`
+- [X] Contrôleur `app/Controller/ProprietaireController.php` : `formulaireCreation()`, `enregistrer()`, `formulaireModification($id)`, `mettreAJour($id)`, `archiver($id)`
+- [X] Vue `app/views/proprietaires/formulaire.php` (création + modification, erreurs près des champs, valeurs conservées)
 - [ ] **Validation côté serveur** : `app/Utils/Validator.php` (obligatoire, e-mail valide, téléphone)
 - [ ] **Suppression avec confirmation** : page `app/views/proprietaires/confirmer_archivage.php`
 - [ ] Empêcher la double soumission (jeton de formulaire)
 
 ### Ensemble
 
-- [ ] Expliquer nos choix techniques dans `avancement.md` (organisation, erreurs, validation)
-- [ ] Remplir le tableau d’étape 6 (qui a fait quoi, dates)
+- [X] Expliquer nos choix techniques dans `avancement.md` (organisation, erreurs, validation)
+- [X] Remplir le tableau d’étape 6 (qui a fait quoi, dates)
 
 ---
 
@@ -203,7 +203,7 @@ les noms génériques `clients`, `categories`, `orders`).
 
 ### Décisions à prendre avant les phases métier
 
-- [ ] Confirmer que le vétérinaire possède un compte avec le rôle `VETERINAIRE` et une fiche `veterinaires` séparée.
+- [X] Confirmer que le vétérinaire possède un compte avec le rôle `VETERINAIRE` et une fiche `veterinaires` séparée.
 - [ ] Confirmer que les ventes concernent les produits uniquement ; la facturation des consultations est reportée ou intégrée explicitement.
 - [ ] Décider si catégories, fournisseurs, mouvements de stock, factures et paiements restent hors périmètre. Ne pas créer ces tables sans décision du binôme.
 - [ ] Décider les règles d'archivage : conserver l'historique médical d'un animal et éviter les suppressions incohérentes des données liées.
