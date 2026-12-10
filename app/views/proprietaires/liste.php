@@ -35,6 +35,11 @@ ob_start();
             <?php if ($recherche !== ''): ?><a class="btn btn-secondary" href="<?= escapeHtml($base_url) ?>proprietaires">Réinitialiser</a><?php endif; ?>
         </form>
     </div>
+        <div>
+            <a href="/proprietaires/nouveau">
+                Ajouter un propriétaire
+            </a>
+        </div>
 
     <?php if (count($proprietaires) === 0): ?>
         <div class="empty-state">
@@ -55,7 +60,10 @@ ob_start();
                     <?php $actif = $tri === $cle; $prochainOrdre = $actif && $ordre === 'ASC' ? 'DESC' : 'ASC'; ?>
                     <th scope="col"><a href="<?= escapeHtml($base_url) ?>proprietaires?<?= htmlspecialchars(http_build_query(['q' => $recherche, 'tri' => $cle, 'ordre' => $prochainOrdre, 'page' => 1]), ENT_QUOTES, 'UTF-8') ?>"><?= escapeHtml($libelle) ?><?php if ($actif): ?> <span aria-hidden="true"><?= $ordre === 'ASC' ? '▲' : '▼' ?></span><?php endif; ?></a></th>
                 <?php endforeach; ?>
-                <th scope="col">Adresse</th><th scope="col">Détails</th>
+                <th scope="col">Adresse</th>
+                <th scope="col">Détails</th>
+                <th>Action</th>
+                <th>Archivage</th>
             </tr></thead>
             <tbody>
             <?php foreach ($proprietaires as $proprietaire): ?>
@@ -66,6 +74,13 @@ ob_start();
                     <td><?= escapeHtml($proprietaire->mail ?: '—') ?></td>
                     <td><?= escapeHtml($proprietaire->adresse ?: '—') ?></td>
                     <td><a href="<?= escapeHtml($base_url) ?>proprietaires/<?= (int) $proprietaire->id_proprietaire ?><?= $query_retour !== '' ? '?' . escapeHtml($query_retour) : '' ?>">Consulter</a></td>
+                    <td><a href="/proprietaires/<?= $proprietaire->id_proprietaire ?>/modifier">Modifier</a></td>
+                    <td><form action="/proprietaires/<?= $proprietaire->id_proprietaire ?>/archiver"
+                        method="POST"
+                        class="form-archiver">
+
+                        <button type="submit">Archiver</button>
+                    </form></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -85,3 +100,14 @@ ob_start();
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';
+?>
+
+<script nonce="<?= htmlspecialchars($csp_nonce, ENT_QUOTES, 'UTF-8') ?>">
+    document.addEventListener('submit', function(event) {
+        if (event.target.classList.contains('form-archiver')) {
+            if (!confirm('Voulez-vous vraiment archiver ce propriétaire ?')) {
+                event.preventDefault();
+            }
+        }
+    });
+</script>

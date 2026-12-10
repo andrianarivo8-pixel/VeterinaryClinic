@@ -48,6 +48,9 @@ $filAriane = isset($fil_ariane) && is_array($fil_ariane) ? $fil_ariane : [];
             <a href="<?= escapeHtml($baseUrl) ?>">Accueil</a>
             <a href="<?= escapeHtml($baseUrl) ?>proprietaires">Propriétaires</a>
         </nav>
+        <form action="<?= escapeHtml($base_url) ?>deconnexion" method="POST">
+            <button type="submit">Deconnexion</button>
+        </form>
     </header>
     <main>
         <?php if ($filAriane !== []): ?>

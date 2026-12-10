@@ -126,17 +126,18 @@ sqlite3 database/clinique.db "PRAGMA foreign_key_check;"
 
 ### Tâches
 
-- [X] Dessiner le modèle → `docs/modele_donnees.png` (4190)
-- [X] Écrire `database/schema.sql` avec types, clés, contraintes, index (4190)
-- [X] Écrire `database/seed.sql` : propriétaires, animaux liés via `animal_proprio`, 4 rôles, utilisateurs vétérinaires via `veterinaires`, vaccins, produits et ventes… (4190)
-- [X] Configurer la connexion PDO dans `app/Utils/DatabaseFactory.php` avec `ERRMODE_EXCEPTION` + clés étrangères (4190)
-- [X] Mots de passe du seed hachés (`password_hash`) – générer via un petit script `database/generer_hash.php` (4190)
+- [ ] Dessiner le modèle → `docs/modele_donnees.png` (4190)
+- [X] Écrire `base/schema.sql` avec types, clés, contraintes, index (4190)
+- [X] Écrire `base/seed.sql` : 5 propriétaires, 8 animaux (dont 1 avec 2 propriétaires), 4 rôles, 2 vétérinaires (compte avec le rôle vétérinaire), produits… (4190)
+- [ ] Mots de passe du seed hachés avec `password_hash()` (générés via PHP CLI)
+
+  ================================================================
 
 ---
 
 ## Phase 3 – Première entité de bout en bout : propriétaires (étape 6)
 
-Dans le fichier de suivi on parle de « clients », ici c'est les propriétaires.
+Dans le fichier de suivi on parle de « clients », ici c'est les **propriétaires**.
 
 ### 3929 – Lecture
 
@@ -150,17 +151,17 @@ Dans le fichier de suivi on parle de « clients », ici c'est les propriétaires
 
 ### 4190 – Écriture
 
-- [ ] Méthodes du modèle `app/Model/Proprietaire.php` : `creer($donnees)`, `modifier($id, $donnees)`, `archiver($id)`
-- [ ] Contrôleur `app/Controller/ProprietaireController.php` : `formulaireCreation()`, `enregistrer()`, `formulaireModification($id)`, `mettreAJour($id)`, `archiver($id)`
-- [ ] Vue `app/views/proprietaires/formulaire.php` (création + modification, erreurs près des champs, valeurs conservées)
+- [X] Méthodes du modèle `app/Model/Proprietaire.php` : `creer($donnees)`, `modifier($id, $donnees)`, `archiver($id)`
+- [X] Contrôleur `app/Controller/ProprietaireController.php` : `formulaireCreation()`, `enregistrer()`, `formulaireModification($id)`, `mettreAJour($id)`, `archiver($id)`
+- [X] Vue `app/views/proprietaires/formulaire.php` (création + modification, erreurs près des champs, valeurs conservées)
 - [ ] **Validation côté serveur** : `app/Utils/Validator.php` (obligatoire, e-mail valide, téléphone)
 - [ ] **Suppression avec confirmation** : page `app/views/proprietaires/confirmer_archivage.php`
 - [ ] Empêcher la double soumission (jeton de formulaire)
 
 ### Ensemble
 
-- [ ] Expliquer nos choix techniques dans `avancement.md` (organisation, erreurs, validation)
-- [ ] Remplir le tableau d’étape 6 (qui a fait quoi, dates)
+- [X] Expliquer nos choix techniques dans `avancement.md` (organisation, erreurs, validation)
+- [X] Remplir le tableau d’étape 6 (qui a fait quoi, dates)
 
 ---
 
@@ -175,10 +176,10 @@ Dans le fichier de suivi on parle de « clients », ici c'est les propriétaires
 
 ### 4190
 
-- [ ] `app/Middleware/AuthMiddleware.php` : refuse si non connecté
-- [ ] `app/Middleware/RoleMiddleware.php` : `exiger('gestionnaire')` sur chaque route
+- [X] `app/Middleware/AuthMiddleware.php` : refuse si non connecté
+- [X] `app/Middleware/RoleMiddleware.php` : `exiger('gestionnaire')` sur chaque route
 - [ ] Empêcher un utilisateur de changer son propre rôle
-- [ ] Page `app/views/erreurs/403.php`
+- [X] Page `app/views/erreurs/403.php`
 - [ ] **Test de sécurité** : changer l’identifiant dans l’adresse, accéder à une route administrateur en visiteur → noter le résultat dans `avancement.md`
 
 ---
@@ -202,10 +203,10 @@ les noms génériques `clients`, `categories`, `orders`).
 
 ### Décisions à prendre avant les phases métier
 
-- [ ] Confirmer que le vétérinaire possède un compte avec le rôle `VETERINAIRE` et une fiche `veterinaires` séparée.
-- [ ] Confirmer que les ventes concernent les produits uniquement ; la facturation des consultations est reportée ou intégrée explicitement.
-- [ ] Décider si catégories, fournisseurs, mouvements de stock, factures et paiements restent hors périmètre. Ne pas créer ces tables sans décision du binôme.
-- [ ] Décider les règles d'archivage : conserver l'historique médical d'un animal et éviter les suppressions incohérentes des données liées.
+- [X] Confirmer que le vétérinaire possède un compte avec le rôle `VETERINAIRE` et une fiche `veterinaires` séparée.
+- [X] Confirmer que les ventes concernent les produits uniquement ; la facturation des consultations est reportée ou intégrée explicitement.
+- [X] Décider si catégories, fournisseurs, mouvements de stock, factures et paiements restent hors périmètre. Ne pas créer ces tables sans décision du binôme.
+- [X] Décider les règles d'archivage : conserver l'historique médical d'un animal et éviter les suppressions incohérentes des données liées.
 - [ ] Choisir les comptes de démonstration à documenter sans mettre de secret réel dans Git.
 
 ## Phase 5 – Maquettes et retours visuels (étape 8)

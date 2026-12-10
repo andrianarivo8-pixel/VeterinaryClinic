@@ -21,6 +21,7 @@ use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
 use flight\Session;
+use flight\template\View;
 use Tracy\Debugger;
 
 // Runway loads config.php then services.php for config:get/set. No Engine yet.
@@ -60,6 +61,48 @@ if (DatabaseFactory::isEnabled($config)) {
     });
 }
 
+// ---------------------------------------------------------------------------
+// PHP Views
+// ---------------------------------------------------------------------------
+$phpViewsPath = $projectRoot . $ds . 'app' . $ds . 'views';
+
+$phpView = new View($phpViewsPath);
+$phpView->extension = '.php';
+
+$app->map('phpView', function () use ($phpView) {
+    return $phpView;
+});
+
+// ---------------------------------------------------------------------------
+// Twig
+// ---------------------------------------------------------------------------
+/*$viewsPath = $projectRoot . $ds . 'app' . $ds . 'views';
+$twigCache = $projectRoot . $ds . 'app' . $ds . 'cache' . $ds . 'twig';
+if (!is_dir($twigCache)) {
+    mkdir($twigCache, 0775, true);
+}
+
+$loader = new FilesystemLoader($viewsPath);
+$twig = new Environment($loader, [
+    'cache' => $config->isDebug() ? false : $twigCache,
+    'debug' => $config->isDebug(),
+    'auto_reload' => $config->isDebug(),
+]);
+
+$twig->addGlobal('csp_nonce', $nonce);
+$twig->addGlobal('app_env', $config->env());
+// Always trailing slash so {{ base_url }}posts joins correctly under subpaths
+$twig->addGlobal('base_url', $config->baseUrl());
+
+// Map Flight render → Twig (single documented view path)
+$app->map('render', function (string $template, array $data = []) use ($app, $twig) {
+    // Allow "welcome" or "welcome.twig"
+    if (substr($template, -5) !== '.twig') {
+        $template .= '.twig';
+    }
+    $app->response()->write($twig->render($template, $data));
+});
+*/
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
 // ---------------------------------------------------------------------------
@@ -116,11 +159,17 @@ $app->map('make', function ($class, $params = []) use ($container) {
 // ---------------------------------------------------------------------------
 // PHP views
 // ---------------------------------------------------------------------------
-$app->view()->set([
+$variables = [
     'base_url' => $config->baseUrl(),
     'app_env' => $config->env(),
     'csp_nonce' => $nonce,
-]);
+];
+
+// Variables pour les vues Flight
+$app->view()->set($variables);
+
+// Variables pour nos vues PHP
+$phpView->set($variables);
 
 $app->map('notFound', function () use ($app) {
     $app->response()
