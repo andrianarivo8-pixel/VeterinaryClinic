@@ -1,17 +1,18 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Accès interdit</title>
-</head>
-<body>
-    <h1>403 - Accès interdit</h1>
+<?php
 
-    <p>Vous n'avez pas les autorisations nécessaires pour accéder à cette page.</p>
+declare(strict_types=1);
 
-    <a href="/proprietaires">Retour à l'accueil</a>
-</body>
-</html>
+/** @var string|null $base_url */
+$base_url = isset($base_url) ? (string) $base_url : '/';
+$title = 'Accès interdit — Docteur Pet';
+ob_start();
+?>
+<section class="card">
+    <span class="eyebrow">ESPACE UTILISATEUR</span>
+    <h1 class="page-title">403 — Accès interdit</h1>
+    <p class="page-subtitle">Vous n'avez pas les autorisations nécessaires pour accéder à cette page.</p>
+    <p><a class="btn" href="<?= escapeHtml($base_url) ?>proprietaires">Retour aux propriétaires</a></p>
+</section>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

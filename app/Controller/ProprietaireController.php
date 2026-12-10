@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Proprietaire;
+use App\Utils\FlashMessages;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\util\Collection;
@@ -19,10 +20,13 @@ class ProprietaireController
     /** @var SimplePdo */
     private $db;
 
-    public function __construct(Engine $app, SimplePdo $db)
+    private FlashMessages $flashMessages;
+
+    public function __construct(Engine $app, SimplePdo $db, FlashMessages $flashMessages)
     {
         $this->app = $app;
         $this->db = $db;
+        $this->flashMessages = $flashMessages;
     }
 
     public function testCreation(): void
@@ -120,6 +124,7 @@ class ProprietaireController
         $proprietaire = new Proprietaire($this->db);
         $proprietaire->creer($donnees);
 
+        $this->flashMessages->success('Propriétaire ajouté avec succès !');
         $this->app->redirect('/proprietaires');
     }
 
@@ -189,6 +194,8 @@ class ProprietaireController
         $proprietaire = new Proprietaire($this->db);
         $proprietaire->modifier($id, $donnees);
 
+        $this->flashMessages->success('Propriétaire modifié avec succès !');
+
         $this->app->redirect('/proprietaires');
     }
 
@@ -212,6 +219,7 @@ class ProprietaireController
             'total' => $total,
             'total_pages' => $totalPages,
             'query_retour' => $this->construireQueryListe($filtres),
+            'flash_messages' => $this->flashMessages->consume(),
             'fil_ariane' => [
                 ['libelle' => 'Accueil', 'url' => ''],
                 ['libelle' => 'Propriétaires'],

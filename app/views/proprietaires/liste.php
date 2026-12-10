@@ -18,34 +18,33 @@ declare(strict_types=1);
 $title = 'Propriétaires — Docteur Pet';
 ob_start();
 ?>
-<div class="card">
+<div class="welcome-row">
+    <div>
+        <span class="eyebrow">ESPACE UTILISATEUR</span>
+        <h1 class="page-title">Propriétaires</h1>
+        <p class="page-subtitle">
+            <?= (int) $total ?> <?= (int) $total === 1 ? 'propriétaire trouvé' : 'propriétaires trouvés' ?>
+            <?php if ((int) $total > 0): ?> · Page <?= (int) $page ?> / <?= (int) $total_pages ?><?php endif; ?>
+        </p>
+    </div>
+    <a class="btn" href="<?= escapeHtml($base_url) ?>proprietaires/nouveau">＋ Ajouter un propriétaire</a>
+</div>
+<section class="card">
     <div class="toolbar">
-        <div>
-            <h1>Propriétaires</h1>
-            <p class="muted">
-                <?= (int) $total ?> <?= (int) $total === 1 ? 'propriétaire trouvé' : 'propriétaires trouvés' ?>
-                <?php if ((int) $total > 0): ?> · Page <?= (int) $page ?> / <?= (int) $total_pages ?><?php endif; ?>
-            </p>
-        </div>
         <form class="search-form" method="get" action="<?= escapeHtml($base_url) ?>proprietaires" role="search">
             <input type="search" name="q" value="<?= escapeHtml($recherche) ?>" placeholder="Nom, prénom ou téléphone…" aria-label="Rechercher un propriétaire">
             <input type="hidden" name="tri" value="<?= escapeHtml($tri) ?>">
             <input type="hidden" name="ordre" value="<?= escapeHtml($ordre) ?>">
             <button class="btn" type="submit">Rechercher</button>
-            <?php if ($recherche !== ''): ?><a class="btn btn-secondary" href="<?= escapeHtml($base_url) ?>proprietaires">Réinitialiser</a><?php endif; ?>
+            <?php if ($recherche !== ''): ?><a class="btn btn-outline" href="<?= escapeHtml($base_url) ?>proprietaires">Réinitialiser</a><?php endif; ?>
         </form>
     </div>
-        <div>
-            <a href="/proprietaires/nouveau">
-                Ajouter un propriétaire
-            </a>
-        </div>
 
     <?php if (count($proprietaires) === 0): ?>
         <div class="empty-state">
             <?php if ($recherche !== ''): ?>
                 <p>Aucun propriétaire ne correspond à « <?= escapeHtml($recherche) ?> ».</p>
-                <a class="btn btn-secondary" href="<?= escapeHtml($base_url) ?>proprietaires">Afficher tous les propriétaires</a>
+                <a class="btn btn-outline" href="<?= escapeHtml($base_url) ?>proprietaires">Afficher tous les propriétaires</a>
             <?php else: ?>
                 <p>Aucun propriétaire enregistré pour le moment.</p>
             <?php endif; ?>
@@ -54,7 +53,7 @@ ob_start();
         <?php
         $colonnes = ['nom' => 'Nom', 'prenom' => 'Prénom', 'telephone' => 'Téléphone', 'mail' => 'E-mail'];
         ?>
-        <div class="table-wrap"><table>
+        <div class="table-wrap"><table class="data-table">
             <thead><tr>
                 <?php foreach ($colonnes as $cle => $libelle): ?>
                     <?php $actif = $tri === $cle; $prochainOrdre = $actif && $ordre === 'ASC' ? 'DESC' : 'ASC'; ?>
@@ -73,13 +72,13 @@ ob_start();
                     <td><?= escapeHtml($proprietaire->telephone ?: '—') ?></td>
                     <td><?= escapeHtml($proprietaire->mail ?: '—') ?></td>
                     <td><?= escapeHtml($proprietaire->adresse ?: '—') ?></td>
-                    <td><a href="<?= escapeHtml($base_url) ?>proprietaires/<?= (int) $proprietaire->id_proprietaire ?><?= $query_retour !== '' ? '?' . escapeHtml($query_retour) : '' ?>">Consulter</a></td>
-                    <td><a href="/proprietaires/<?= $proprietaire->id_proprietaire ?>/modifier">Modifier</a></td>
-                    <td><form action="/proprietaires/<?= $proprietaire->id_proprietaire ?>/archiver"
+                    <td><a class="text-link" href="<?= escapeHtml($base_url) ?>proprietaires/<?= (int) $proprietaire->id_proprietaire ?><?= $query_retour !== '' ? '?' . escapeHtml($query_retour) : '' ?>">Consulter</a></td>
+                    <td><a class="text-link" href="<?= escapeHtml($base_url) ?>proprietaires/<?= (int) $proprietaire->id_proprietaire ?>/modifier">Modifier</a></td>
+                    <td><form action="<?= escapeHtml($base_url) ?>proprietaires/<?= (int) $proprietaire->id_proprietaire ?>/archiver"
                         method="POST"
                         class="form-archiver">
 
-                        <button type="submit">Archiver</button>
+                        <button class="btn btn-danger btn-sm" type="submit">Archiver</button>
                     </form></td>
                 </tr>
             <?php endforeach; ?>
@@ -96,18 +95,8 @@ ob_start();
             </nav>
         <?php endif; ?>
     <?php endif; ?>
-</div>
+</section>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';
 ?>
-
-<script nonce="<?= htmlspecialchars($csp_nonce, ENT_QUOTES, 'UTF-8') ?>">
-    document.addEventListener('submit', function(event) {
-        if (event.target.classList.contains('form-archiver')) {
-            if (!confirm('Voulez-vous vraiment archiver ce propriétaire ?')) {
-                event.preventDefault();
-            }
-        }
-    });
-</script>

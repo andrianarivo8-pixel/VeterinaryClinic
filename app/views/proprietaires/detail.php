@@ -12,10 +12,22 @@ declare(strict_types=1);
 $title = trim((string) $proprietaire->prenom . ' ' . (string) $proprietaire->nom) . ' — Docteur Pet';
 ob_start();
 ?>
+<div class="welcome-row">
+    <div>
+        <span class="eyebrow">ESPACE UTILISATEUR</span>
+        <h1 class="page-title"><?= escapeHtml($proprietaire->prenom) ?> <?= escapeHtml($proprietaire->nom) ?></h1>
+        <p class="page-subtitle">Fiche propriétaire #<?= (int) $proprietaire->id_proprietaire ?></p>
+    </div>
+    <a class="btn btn-outline" href="<?= escapeHtml($base_url) ?>proprietaires<?= $retour_query !== '' ? '?' . escapeHtml($retour_query) : '' ?>">← Retour aux propriétaires</a>
+</div>
 <div class="card">
-    <p class="muted"><a href="<?= escapeHtml($base_url) ?>proprietaires<?= $retour_query !== '' ? '?' . escapeHtml($retour_query) : '' ?>">← Retour à la liste des propriétaires</a></p>
-    <h1><?= escapeHtml($proprietaire->prenom) ?> <?= escapeHtml($proprietaire->nom) ?></h1>
-    <p class="muted">Fiche propriétaire #<?= (int) $proprietaire->id_proprietaire ?></p>
+    <div class="card-head">
+        <div>
+            <h2 class="card-title">Coordonnées</h2>
+            <p class="card-desc">Informations de contact du propriétaire</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="<?= escapeHtml($base_url) ?>proprietaires/<?= (int) $proprietaire->id_proprietaire ?>/modifier">Modifier</a>
+    </div>
     <div class="detail-grid">
         <div class="detail-item"><div class="label">Nom</div><div class="value"><?= escapeHtml($proprietaire->nom) ?></div></div>
         <div class="detail-item"><div class="label">Prénom</div><div class="value"><?= escapeHtml($proprietaire->prenom) ?></div></div>
@@ -25,11 +37,16 @@ ob_start();
     </div>
 </div>
 <div class="card">
-    <h2>Animaux associés (<?= count($animaux) ?>)</h2>
+    <div class="card-head">
+        <div>
+            <h2 class="card-title">Animaux associés (<?= count($animaux) ?>)</h2>
+            <p class="card-desc">Animaux rattachés à ce propriétaire</p>
+        </div>
+    </div>
     <?php if (count($animaux) === 0): ?>
         <div class="empty-state"><p>Aucun animal associé à ce propriétaire.</p></div>
     <?php else: ?>
-        <div class="table-wrap"><table>
+        <div class="table-wrap"><table class="data-table">
             <thead><tr><th scope="col">Nom</th><th scope="col">Espèce</th><th scope="col">Race</th><th scope="col">Sexe</th><th scope="col">Date de naissance</th></tr></thead>
             <tbody>
             <?php foreach ($animaux as $animal): ?>

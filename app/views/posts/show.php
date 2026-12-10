@@ -10,9 +10,14 @@ declare(strict_types=1);
 $title = (string) $post->title . ' — FlightPHP Skeleton';
 ob_start();
 ?>
+<div class="welcome-row">
+    <div>
+        <span class="eyebrow">ESPACE UTILISATEUR</span>
+        <h1 class="page-title"><?= escapeHtml($post->title) ?></h1>
+    </div>
+    <a class="btn btn-outline" href="<?= escapeHtml($base_url) ?>posts">← Tous les articles</a>
+</div>
 <div class="card">
-    <p class="muted"><a href="<?= escapeHtml($base_url) ?>posts">← Tous les articles</a></p>
-    <h1><?= escapeHtml($post->title) ?></h1>
     <p><?= escapeHtml($post->content) ?></p>
     <?php if (!empty($post->created_at)): ?><p class="muted">Créé le <?= escapeHtml($post->created_at) ?></p><?php endif; ?>
 </div>

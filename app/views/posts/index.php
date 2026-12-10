@@ -10,8 +10,14 @@ declare(strict_types=1);
 $title = 'Posts — FlightPHP Skeleton';
 ob_start();
 ?>
+<div class="welcome-row">
+    <div>
+        <span class="eyebrow">ESPACE UTILISATEUR</span>
+        <h1 class="page-title">Posts</h1>
+        <p class="page-subtitle">Articles récents de l'application.</p>
+    </div>
+</div>
 <div class="card">
-    <h1>Posts</h1>
     <p class="muted">Chargés via ActiveRecord depuis SimplePdo (exécutez <code>php runway migrate</code> si nécessaire).</p>
     <?php if (count($posts) === 0): ?>
         <p>Aucun article pour le moment.</p>
