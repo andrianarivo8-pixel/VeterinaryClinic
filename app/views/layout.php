@@ -8,6 +8,7 @@ $baseUrl = isset($base_url) ? rtrim((string) $base_url, '/') . '/' : '/';
 $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
 $content = isset($content) ? (string) $content : '';
 $filAriane = isset($fil_ariane) && is_array($fil_ariane) ? $fil_ariane : [];
+$authPage = isset($auth_page) && $auth_page === true;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -18,11 +19,11 @@ $filAriane = isset($fil_ariane) && is_array($fil_ariane) ? $fil_ariane : [];
     <style<?php if ($nonce !== ''): ?> nonce="<?= escapeHtml($nonce) ?>"<?php endif; ?>>
         :root { --bg:#0f1419; --panel:#1a2332; --panel-alt:#141c28; --text:#e7ecf3; --muted:#8b9bb4; --accent:#3d8bfd; --accent-hover:#62a2ff; --border:#2a3548; --danger:#e05d5d; }
         * { box-sizing:border-box; }
-        body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; min-height:100vh; }
+        body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at top right,#1c3150 0,var(--bg) 42%); color:var(--text); line-height:1.5; min-height:100vh; }
         a { color:var(--accent); text-decoration:none; } a:hover { color:var(--accent-hover); text-decoration:underline; }
         header { border-bottom:1px solid var(--border); padding:1rem 1.5rem; display:flex; gap:1.5rem; align-items:center; justify-content:space-between; flex-wrap:wrap; background:var(--panel); }
         header .brand { font-weight:700; letter-spacing:.02em; color:var(--text); } header nav { display:flex; gap:1rem; font-size:.95rem; flex-wrap:wrap; }
-        .auth-card { max-width:520px; margin:0 auto; } .auth-card form { display:grid; gap:.45rem; } .auth-card input { background:var(--panel-alt); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:.6rem .75rem; font-size:.95rem; margin-bottom:.5rem; } .form-error { color:#ff9898; margin:.2rem 0 .6rem; }
+        .auth-shell { max-width:560px; margin:3rem auto; } .auth-card { margin:0; padding:2rem; box-shadow:0 18px 45px rgba(0,0,0,.22); } .auth-intro { color:var(--muted); margin-top:-.7rem; margin-bottom:1.5rem; } .auth-card form { display:grid; gap:.45rem; } .auth-card label { font-size:.9rem; font-weight:600; margin-top:.35rem; } .auth-card input { width:100%; background:var(--panel-alt); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:.7rem .8rem; font-size:.95rem; margin-bottom:.45rem; transition:border-color .2s,box-shadow .2s; } .auth-card input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(61,139,253,.2); } .auth-card .btn { width:100%; margin-top:.7rem; padding:.7rem 1rem; font-weight:700; } .form-error { color:#ff9898; margin:.2rem 0 .6rem; }
         main { max-width:960px; margin:2rem auto; padding:0 1.5rem; }
         .breadcrumb { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; margin-bottom:1rem; font-size:.9rem; color:var(--muted); }
         .breadcrumb .sep { opacity:.6; } .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:1.5rem; margin-bottom:1rem; }
@@ -45,12 +46,17 @@ $filAriane = isset($fil_ariane) && is_array($fil_ariane) ? $fil_ariane : [];
     <header>
         <a class="brand" href="<?= escapeHtml($baseUrl) ?>">Docteur Pet</a>
         <nav aria-label="Menu principal">
-            <a href="<?= escapeHtml($baseUrl) ?>">Accueil</a>
-            <a href="<?= escapeHtml($baseUrl) ?>proprietaires">Propriétaires</a>
+            <?php if ($authPage): ?>
+                <a href="<?= escapeHtml($baseUrl) ?>connexion">Connexion</a>
+                <a href="<?= escapeHtml($baseUrl) ?>inscription">Inscription</a>
+            <?php else: ?>
+                <a href="<?= escapeHtml($baseUrl) ?>">Accueil</a>
+                <a href="<?= escapeHtml($baseUrl) ?>proprietaires">Propriétaires</a>
+                <form class="logout-form" action="<?= escapeHtml($baseUrl) ?>deconnexion" method="POST">
+                    <button class="btn btn-secondary" type="submit">Déconnexion</button>
+                </form>
+            <?php endif; ?>
         </nav>
-        <form action="<?= escapeHtml($base_url) ?>deconnexion" method="POST">
-            <button type="submit">Deconnexion</button>
-        </form>
     </header>
     <main>
         <?php if ($filAriane !== []): ?>

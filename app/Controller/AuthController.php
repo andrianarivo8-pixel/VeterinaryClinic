@@ -48,6 +48,15 @@ class AuthController
         $this->renderForm('auth/inscription', 'Inscription — Docteur Pet');
     }
 
+    public function accueil(): void
+    {
+        $destination = $this->estConnecte()
+            ? $this->config->baseUrl() . 'proprietaires'
+            : $this->config->baseUrl() . 'connexion';
+
+        $this->app->redirect($destination);
+    }
+
     public function inscrire(): void
     {
         $donnees = $this->donneesRequete();
@@ -277,6 +286,7 @@ class AuthController
     {
         $this->app->render($vue, [
             'title' => $titre,
+            'auth_page' => true,
             'erreurs' => $erreurs,
             'donnees' => $donnees,
             'csrf_token' => $this->csrfToken(),

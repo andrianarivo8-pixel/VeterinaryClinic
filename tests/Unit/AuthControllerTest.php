@@ -60,6 +60,14 @@ class AuthControllerTest extends TestCase
         self::assertSame(1, (int) $role->getData()['id_role']);
     }
 
+    public function testAccueilRedirigeUnVisiteurVersConnexion(): void
+    {
+        $app = $this->appWithData([]);
+        $app->expects($this->once())->method('redirect')->with('/connexion');
+
+        (new AuthController($app, $this->db, $this->session, $this->config))->accueil();
+    }
+
     public function testConnexionRegeneratesSessionAndExpire(): void
     {
         $this->db->insert('utilisateurs', [
@@ -70,7 +78,7 @@ class AuthControllerTest extends TestCase
         $controller = new AuthController($app, $this->db, $this->session, $this->config);
         $token = $controller->csrfToken();
         $this->setRequestData($app, ['mail' => 'marie@example.mg', 'mdp' => 'motdepasse', 'csrf_token' => $token]);
-        $app->expects($this->once())->method('redirect')->with('/');
+        $app->expects($this->once())->method('redirect')->with('/proprietaires');
 
         $controller->connecter();
 

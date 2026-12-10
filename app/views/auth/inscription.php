@@ -10,8 +10,10 @@ declare(strict_types=1);
 $title = 'Inscription — Docteur Pet';
 ob_start();
 ?>
+<div class="auth-shell">
 <div class="card auth-card">
     <h1>Créer un compte</h1>
+    <p class="auth-intro">Rejoignez l'équipe de la clinique vétérinaire.</p>
     <?php if (isset($erreurs['general'])): ?><p class="form-error"><?= escapeHtml($erreurs['general']) ?></p><?php endif; ?>
     <form method="post" action="<?= escapeHtml($base_url) ?>inscription">
         <input type="hidden" name="csrf_token" value="<?= escapeHtml($csrf_token) ?>">
@@ -29,6 +31,7 @@ ob_start();
         <button class="btn" type="submit">Créer mon compte</button>
     </form>
     <p class="muted">Vous avez déjà un compte ? <a href="<?= escapeHtml($base_url) ?>connexion">Se connecter</a></p>
+</div>
 </div>
 <?php
 $content = ob_get_clean();

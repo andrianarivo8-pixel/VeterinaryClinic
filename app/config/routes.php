@@ -19,10 +19,9 @@ use App\Middleware\AuthMiddleware;
 use App\Middleware\RoleMiddleware;
 
 $router->group('', function (Router $router) use ($config) {
-    // $router->get('/', [HomeController::class, 'index']);
-
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
     if (DatabaseFactory::isEnabled($config)) {
+        $router->get('/', [AuthController::class, 'accueil']);
         $router->get('/inscription', [AuthController::class, 'formulaireInscription']);
         $router->post('/inscription', [AuthController::class, 'inscrire']);
         $router->get('/connexion', [AuthController::class, 'formulaireConnexion']);
@@ -34,6 +33,8 @@ $router->group('', function (Router $router) use ($config) {
             $router->get('/posts', [PostController::class, 'apiIndex']);
             $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
         });
+    } else {
+        $router->get('/', [HomeController::class, 'index']);
     }
     // Routes accessibles uniquement aux utilisateurs connectés
     $router->group('', function (Router $router) {

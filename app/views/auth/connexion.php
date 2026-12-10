@@ -10,8 +10,10 @@ declare(strict_types=1);
 $title = 'Connexion — Docteur Pet';
 ob_start();
 ?>
+<div class="auth-shell">
 <div class="card auth-card">
     <h1>Connexion</h1>
+    <p class="auth-intro">Accédez à votre espace Docteur Pet.</p>
     <?php if (isset($erreurs['general'])): ?><p class="form-error"><?= escapeHtml($erreurs['general']) ?></p><?php endif; ?>
     <form method="post" action="<?= escapeHtml($base_url) ?>connexion">
         <input type="hidden" name="csrf_token" value="<?= escapeHtml($csrf_token) ?>">
@@ -24,6 +26,7 @@ ob_start();
         <button class="btn" type="submit">Se connecter</button>
     </form>
     <p class="muted">Pas encore de compte ? <a href="<?= escapeHtml($base_url) ?>inscription">Créer un compte</a></p>
+</div>
 </div>
 <?php
 $content = ob_get_clean();
