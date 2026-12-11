@@ -71,6 +71,7 @@ CREATE TABLE animaux (
     naissance TEXT,
     id_race INTEGER,
     sexe TEXT CHECK (sexe IN ('Male', 'Femelle')),
+    archive INTEGER NOT NULL DEFAULT 0,
 
     FOREIGN KEY (id_race)
         REFERENCES races(id_race)

@@ -10,6 +10,7 @@
 
 use App\Controller\HomeController;
 use App\Controller\AuthController;
+use App\Controller\AnimalController;
 use App\Controller\PostController;
 use App\Controller\ProprietaireController;
 use App\Middleware\SecurityHeadersMiddleware;
@@ -40,6 +41,21 @@ $router->group('', function (Router $router) use ($config) {
     $router->group('', function (Router $router) {
 
         $router->post('/deconnexion', [AuthController::class, 'deconnecter']);
+
+        $router->group('/animaux', function (Router $router) {
+            $router->get('', [AnimalController::class, 'lister']);
+            $router->get('/nouveau', [AnimalController::class, 'formulaireCreation']);
+            $router->post('/enregistrer', [AnimalController::class, 'enregistrer']);
+            $router->get('/@id:[0-9]+', [AnimalController::class, 'afficher']);
+            $router->get('/@id:[0-9]+/modifier', [AnimalController::class, 'formulaireModification']);
+            $router->post('/@id:[0-9]+/modifier', [AnimalController::class, 'mettreAJour']);
+            $router->post('/@id:[0-9]+/archiver', [AnimalController::class, 'archiver']);
+        }, [
+            function () {
+                $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);
+                $middleware->verifier('UTILISATEUR');
+            }
+        ]);
 
         $router->group('/proprietaires', function (Router $router) {
 

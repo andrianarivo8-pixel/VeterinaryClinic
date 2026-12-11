@@ -19,7 +19,7 @@ class ProprietaireTest extends TestCase
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
-        $this->db->exec('CREATE TABLE proprietaires (id_proprietaire INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL, prenom TEXT NOT NULL, telephone TEXT, adresse TEXT, mail TEXT)');
+        $this->db->exec('CREATE TABLE proprietaires (id_proprietaire INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL, prenom TEXT NOT NULL, telephone TEXT, adresse TEXT, mail TEXT, archive INTEGER NOT NULL DEFAULT 0)');
         $this->db->exec('CREATE TABLE especes (id_espece INTEGER PRIMARY KEY, nom TEXT)');
         $this->db->exec('CREATE TABLE races (id_race INTEGER PRIMARY KEY, id_espece INTEGER, nom TEXT)');
         $this->db->exec('CREATE TABLE animaux (id_animal INTEGER PRIMARY KEY, nom TEXT, naissance TEXT, id_race INTEGER, sexe TEXT)');

@@ -17,9 +17,43 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(button){button.disabled=true;button.dataset.original=button.innerHTML;button.innerHTML='Enregistrement…';}
   });
  });
+ const ownerSearch=document.querySelector('[data-owner-search]');
+ const ownerSearchType=document.querySelector('[data-owner-search-type]');
+ const ownerSearchButton=document.querySelector('[data-owner-search-button]');
+ const ownerSearchReset=document.querySelector('[data-owner-search-reset]');
+ const ownerOptions=document.querySelectorAll('[data-owner-option]');
+ const ownerNoResult=document.querySelector('[data-owner-no-result]');
+ const ownerCount=document.querySelector('[data-owner-count]');
+ const updateOwnerCount=()=>{
+  if(ownerCount) ownerCount.textContent=String(document.querySelectorAll('[data-owner-option] input:checked').length)+' sélectionné(s)';
+ };
+ const filterOwners=()=>{
+  const query=ownerSearch ? ownerSearch.value.toLocaleLowerCase().trim() : '';
+  const type=ownerSearchType ? ownerSearchType.value : 'name';
+  let visible=0;
+  ownerOptions.forEach(option=>{
+   const value=type==='phone' ? option.dataset.phone : type==='id' ? option.dataset.id : option.dataset.name;
+   const match=query===''||value.includes(query);
+   option.hidden=!match;
+   if(match) visible++;
+  });
+  if(ownerNoResult) ownerNoResult.hidden=visible!==0;
+ };
+ if(ownerSearchButton) ownerSearchButton.addEventListener('click',filterOwners);
+ if(ownerSearch) ownerSearch.addEventListener('keydown',event=>{
+  if(event.key==='Enter'){event.preventDefault();filterOwners();}
+ });
+ if(ownerSearchReset) ownerSearchReset.addEventListener('click',()=>{
+  if(ownerSearch) ownerSearch.value='';
+  if(ownerSearchType) ownerSearchType.value='name';
+  filterOwners();
+ });
+ if(ownerSearchType) ownerSearchType.addEventListener('change',filterOwners);
+ ownerOptions.forEach(option=>option.querySelector('input')?.addEventListener('change',updateOwnerCount));
+ updateOwnerCount();
  document.querySelectorAll('.form-archiver').forEach(form=>{
   form.addEventListener('submit',event=>{
-   if(!confirm('Voulez-vous vraiment archiver ce propriétaire ?')) event.preventDefault();
+   if(!confirm(form.dataset.confirmation || 'Voulez-vous vraiment archiver ce propriétaire ?')) event.preventDefault();
   });
  });
  document.querySelectorAll('[data-demo-link]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));

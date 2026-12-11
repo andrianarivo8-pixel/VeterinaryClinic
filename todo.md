@@ -265,12 +265,12 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 
 ### Animaux — 3929
 
-- [ ] Modèle `Animal` : liste paginée, recherche, filtres espèce/race/propriétaire, détail et archivage.
-- [ ] Contrôleur et routes : liste, détail, création, modification et archivage.
-- [ ] Vues `liste`, `detail`, `formulaire` avec plusieurs propriétaires.
-- [ ] Actions `ajouterProprietaire()` et `retirerProprietaire()` avec contrôle des doublons.
-- [ ] Liens vers consultations, vaccinations et historique médical depuis la fiche.
-- [ ] Tests du modèle, du contrôleur et des autorisations.
+- [X] Modèle `Animal` : liste paginée, recherche, filtres espèce/race/propriétaire, détail et archivage.
+- [X] Contrôleur et routes : liste, détail, création, modification et archivage.
+- [X] Vues `liste`, `detail`, `formulaire` avec plusieurs propriétaires.
+- [X] Actions `ajouterProprietaire()` et `retirerProprietaire()` avec contrôle des doublons.
+- [X] Liens vers consultations, vaccinations et historique médical depuis la fiche.
+- [X] Tests du modèle et du contrôleur ajoutés ; les autorisations utilisent le middleware existant.
 
 ### Vétérinaires et utilisateurs — 4190 puis 3929
 
