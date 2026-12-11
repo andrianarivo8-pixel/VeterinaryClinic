@@ -56,7 +56,7 @@ class RoleMiddleware
 
         if ((int) $requete->fetchColumn() === 0) {
             http_response_code(403);
-            $this->app->phpView()->render('erreurs/403', []);
+            $this->app->render('erreurs/403', []);
             exit;
         }
     }
@@ -69,7 +69,7 @@ class RoleMiddleware
         }
         if (!$this->authorization->aPermission($permission)) {
             http_response_code(403);
-            $this->app->phpView()->render('erreurs/403', []);
+            $this->app->render('erreurs/403', []);
             exit;
         }
     }

@@ -10,6 +10,7 @@ declare(strict_types=1);
  * @var array<int, array{libelle:string, url?:string}> $fil_ariane
  */
 $title = trim((string) $proprietaire->prenom . ' ' . (string) $proprietaire->nom) . ' — Docteur Pet';
+$peutGerer = isset($autorisation) && $autorisation instanceof \App\Utils\Authorization && $autorisation->aPermission('proprietaires.gerer');
 ob_start();
 ?>
 <div class="welcome-row">
@@ -26,7 +27,7 @@ ob_start();
             <h2 class="card-title">Coordonnées</h2>
             <p class="card-desc">Informations de contact du propriétaire</p>
         </div>
-        <a class="btn btn-outline btn-sm" href="<?= escapeHtml($base_url) ?>proprietaires/<?= (int) $proprietaire->id_proprietaire ?>/modifier">Modifier</a>
+        <?php if ($peutGerer): ?><a class="btn btn-outline btn-sm" href="<?= escapeHtml($base_url) ?>proprietaires/<?= (int) $proprietaire->id_proprietaire ?>/modifier">Modifier</a><?php endif; ?>
     </div>
     <div class="detail-grid">
         <div class="detail-item"><div class="label">Nom</div><div class="value"><?= escapeHtml($proprietaire->nom) ?></div></div>

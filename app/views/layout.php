@@ -42,7 +42,7 @@ $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
                 <?php if ($peutConsulterProprietaires): ?><a class="active" href="<?= escapeHtml($baseUrl) ?>proprietaires" aria-current="page">
                     <span class="nav-icon" aria-hidden="true">♙</span>
                     Propriétaires
-                </a>
+                </a><?php endif; ?>
                 <?php if ($peutConsulterAnimaux): ?><a href="<?= escapeHtml($baseUrl) ?>animaux">
                     <span class="nav-icon" aria-hidden="true">🐾</span>
                     Animaux

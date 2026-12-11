@@ -13,11 +13,12 @@ declare(strict_types=1);
 /** @var int $total_pages */
 
 $title = 'Rendez-vous — Docteur Pet';
+$peutGerer = isset($autorisation) && $autorisation instanceof \App\Utils\Authorization && $autorisation->aPermission('rendezvous.gerer');
 ob_start();
 ?>
 <div class="welcome-row">
     <div><span class="eyebrow">ESPACE UTILISATEUR</span><h1 class="page-title">Rendez-vous</h1><p class="page-subtitle"><?= (int) $total ?> rendez-vous enregistré<?= $total === 1 ? '' : 's' ?>.</p></div>
-    <a class="btn" href="<?= escapeHtml($base_url) ?>rendezvous/nouveau">＋ Nouveau rendez-vous</a>
+    <?php if ($peutGerer): ?><a class="btn" href="<?= escapeHtml($base_url) ?>rendezvous/nouveau">＋ Nouveau rendez-vous</a><?php endif; ?>
 </div>
 <section class="card">
     <form class="search-form" method="get" action="<?= escapeHtml($base_url) ?>rendezvous">
@@ -30,7 +31,7 @@ ob_start();
 </section>
 <section class="card">
     <?php if ($rendezvous === []): ?>
-        <div class="empty-state"><div class="empty-icon" aria-hidden="true">📅</div><h3>Aucun rendez-vous trouvé</h3><p>Modifiez vos filtres ou planifiez un nouveau rendez-vous.</p></div>
+        <div class="empty-state"><div class="empty-icon" aria-hidden="true">📅</div><h3>Aucun rendez-vous trouvé</h3><p>Modifiez vos filtres<?= $peutGerer ? ' ou planifiez un nouveau rendez-vous' : '' ?>.</p></div>
     <?php else: ?>
         <div class="table-wrap"><table class="data-table"><thead><tr><th>Date / heure</th><th>Animal</th><th>Propriétaire(s)</th><th>Vétérinaire</th><th>Motif</th><th>Statut</th><th>Action</th></tr></thead><tbody>
         <?php foreach ($rendezvous as $rdv): ?>

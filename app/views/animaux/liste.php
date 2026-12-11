@@ -15,6 +15,7 @@ declare(strict_types=1);
 /** @var string $query_retour */
 
 $title = 'Animaux — Docteur Pet';
+$peutGerer = isset($autorisation) && $autorisation instanceof \App\Utils\Authorization && $autorisation->aPermission('animaux.gerer');
 ob_start();
 ?>
 <div class="welcome-row">
@@ -23,7 +24,7 @@ ob_start();
         <h1 class="page-title">Animaux</h1>
         <p class="page-subtitle"><?= (int) $total ?> animal<?= (int) $total === 1 ? '' : 'x' ?> enregistré<?= (int) $total === 1 ? '' : 's' ?>.</p>
     </div>
-    <a class="btn" href="<?= escapeHtml($base_url) ?>animaux/nouveau">＋ Nouvel animal</a>
+    <?php if ($peutGerer): ?><a class="btn" href="<?= escapeHtml($base_url) ?>animaux/nouveau">＋ Nouvel animal</a><?php endif; ?>
 </div>
 <section class="card">
     <form class="search-form" method="get" action="<?= escapeHtml($base_url) ?>animaux">
@@ -46,7 +47,7 @@ ob_start();
             <div class="empty-icon" aria-hidden="true">🐾</div>
             <h3>Aucun animal trouvé</h3>
             <p>Modifiez votre recherche ou ajoutez un nouvel animal.</p>
-            <a class="btn btn-sm" href="<?= escapeHtml($base_url) ?>animaux/nouveau">Ajouter un animal</a>
+            <?php if ($peutGerer): ?><a class="btn btn-sm" href="<?= escapeHtml($base_url) ?>animaux/nouveau">Ajouter un animal</a><?php endif; ?>
         </div>
     <?php else: ?>
         <div class="table-wrap"><table class="data-table">
