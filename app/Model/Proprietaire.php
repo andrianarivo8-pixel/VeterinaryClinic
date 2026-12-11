@@ -146,7 +146,7 @@ class Proprietaire
     // COMPTER LES PROPRIETAIRES
     public function compter(string $recherche = ''): int
     {
-        $sql = "SELECT COUNT(*) FROM proprietaires";
+        $sql = "SELECT COUNT(*) FROM proprietaires WHERE archive = 0";
         $parametres = [];
 
         $this->ajouterRecherche($sql, $parametres, $recherche);
@@ -221,9 +221,11 @@ class Proprietaire
             return;
         }
 
-        $sql .= " WHERE nom LIKE :nom
-                  OR prenom LIKE :prenom
-                  OR telephone LIKE :telephone";
+        $sql .= " AND (
+                    nom LIKE :nom
+                    OR prenom LIKE :prenom
+                    OR telephone LIKE :telephone
+                )";
 
         $motif = '%' . $recherche . '%';
 

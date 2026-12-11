@@ -1,60 +1,57 @@
 <?php
+
+declare(strict_types=1);
+
+/**
+ * @var string $titre
+ * @var string $action
+ * @var array<string, string> $proprietaire
+ * @var array<string, string> $erreurs
+ * @var string $base_url
+ */
+
+$title = $titre . ' — Docteur Pet';
+ob_start();
+?>
+<div class="welcome-row">
+    <div>
+        <span class="eyebrow">ESPACE UTILISATEUR</span>
+        <h1 class="page-title"><?= escapeHtml($titre) ?></h1>
+        <p class="page-subtitle">Renseignez les coordonnées du propriétaire.</p>
+    </div>
+</div>
+<section class="card form-card">
+    <form action="<?= escapeHtml($action) ?>" method="POST">
+        <div class="form-grid">
+            <?php foreach ([
+                ['nom', 'Nom', 'text'],
+                ['prenom', 'Prénom', 'text'],
+                ['telephone', 'Téléphone', 'tel'],
+                ['mail', 'E-mail', 'email'],
+                ['adresse', 'Adresse', 'text'],
+            ] as [$champ, $libelle, $type]): ?>
+                <div class="field">
+                    <label for="<?= escapeHtml($champ) ?>"><?= escapeHtml($libelle) ?></label>
+                    <input
+                        type="<?= escapeHtml($type) ?>"
+                        id="<?= escapeHtml($champ) ?>"
+                        name="<?= escapeHtml($champ) ?>"
+                        value="<?= escapeHtml($proprietaire[$champ] ?? '') ?>"
+                        <?php if (isset($erreurs[$champ])): ?>aria-invalid="true" aria-describedby="<?= escapeHtml($champ) ?>-error"<?php endif; ?>
+                    >
+                    <?php if (isset($erreurs[$champ])): ?>
+                        <p class="form-error" id="<?= escapeHtml($champ) ?>-error"><?= escapeHtml($erreurs[$champ]) ?></p>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <div class="form-footer">
+            <a class="btn btn-outline" href="<?= escapeHtml($base_url) ?>proprietaires">Annuler</a>
+            <button class="btn" type="submit">Enregistrer</button>
+        </div>
+    </form>
+</section>
+<?php
+$content = ob_get_clean();
 require __DIR__ . '/../layout.php';
 ?>
-<h1><?= htmlspecialchars($titre) ?></h1>
-
-<form action="<?= htmlspecialchars($action) ?>" method="POST">
-
-    <div>
-        <label for="nom">Nom :</label>
-        <input type="text" id="nom" name="nom" value="<?= htmlspecialchars($proprietaire['nom'] ?? '') ?>">
-        <?php if (!empty($erreurs['nom'])): ?>
-            <p style="color: red;">
-                <?= htmlspecialchars($erreurs['nom']) ?>
-            </p>
-        <?php endif; ?>
-    </div>
-
-    <div>
-        <label for="prenom">Prénom :</label>
-        <input type="text" id="prenom" name="prenom" value="<?= htmlspecialchars($proprietaire['prenom'] ?? '') ?>">
-        <?php if (!empty($erreurs['prenom'])): ?>
-            <p style="color: red;">
-                <?= htmlspecialchars($erreurs['prenom']) ?>
-            </p>
-        <?php endif; ?>
-    </div>
-
-    <div>
-        <label for="telephone">Téléphone :</label>
-        <input type="text" id="telephone" name="telephone" value="<?= htmlspecialchars($proprietaire['telephone'] ?? '') ?>">
-        <?php if (!empty($erreurs['telephone'])): ?>
-            <p style="color: red;">
-                <?= htmlspecialchars($erreurs['telephone']) ?>
-            </p>
-        <?php endif; ?>
-    </div>
-
-    <div>
-        <label for="adresse">Adresse :</label>
-        <input type="text" id="adresse" name="adresse" value="<?= htmlspecialchars($proprietaire['adresse'] ?? '') ?>">
-        <?php if (!empty($erreurs['adresse'])): ?>
-            <p style="color: red;">
-                <?= htmlspecialchars($erreurs['adresse']) ?>
-            </p>
-        <?php endif; ?>
-    </div>
-
-    <div>
-        <label for="mail">E-mail :</label>
-        <input type="email" id="mail" name="mail" value="<?= htmlspecialchars($proprietaire['mail'] ?? '') ?>">
-        <?php if (!empty($erreurs['mail'])): ?>
-            <p style="color: red;">
-                <?= htmlspecialchars($erreurs['mail']) ?>
-            </p>
-        <?php endif; ?>
-    </div>
-
-    <button type="submit">Enregistrer</button>
-
-</form>

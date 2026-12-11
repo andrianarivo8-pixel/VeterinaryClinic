@@ -211,8 +211,8 @@ les noms génériques `clients`, `categories`, `orders`).
 
 ## Phase 5 – Maquettes et retours visuels (étape 8)
 
-- [ ] Croquis des écrans principaux dans `docs/maquettes/` (ensemble)
-- [ ] Couleurs, police, composants : `public/css/style.css` + décisions dans `avancement.md` (3929)
+- [X] Croquis des écrans principaux dans `docs/maquettes/` (ensemble)
+- [X] Couleurs, police, composants : `public/css/style.css` + décisions dans `avancement.md` (3929)
 - [ ] Messages flash succès / erreur : `app/Utils/FlashMessages.php` (4190)
 - [ ] État « liste vide » : `app/views/composants/liste_vide.php` (3929)
 - [ ] Indicateur de chargement / retour après action (4190)
