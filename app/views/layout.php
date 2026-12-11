@@ -44,6 +44,10 @@ $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
                     <span class="nav-icon" aria-hidden="true">▦</span>
                     Rendez-vous
                 </a>
+                <a href="<?= escapeHtml($baseUrl) ?>vaccinations">
+                    <span class="nav-icon" aria-hidden="true">✚</span>
+                    Vaccinations
+                </a>
             </nav>
             <div class="nav-label">Compte</div>
             <nav class="side-nav" aria-label="Compte">

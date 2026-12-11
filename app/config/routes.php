@@ -12,6 +12,7 @@ use App\Controller\HomeController;
 use App\Controller\AuthController;
 use App\Controller\AnimalController;
 use App\Controller\AppointmentController;
+use App\Controller\VaccinationController;
 use App\Controller\PostController;
 use App\Controller\ProprietaireController;
 use App\Middleware\SecurityHeadersMiddleware;
@@ -66,6 +67,20 @@ $router->group('', function (Router $router) use ($config) {
             $router->get('/@id:[0-9]+/modifier', [AppointmentController::class, 'formulaireModification']);
             $router->post('/@id:[0-9]+/modifier', [AppointmentController::class, 'mettreAJour']);
             $router->post('/@id:[0-9]+/annuler', [AppointmentController::class, 'annuler']);
+        }, [
+            function () {
+                $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);
+                $middleware->verifier('UTILISATEUR');
+            }
+        ]);
+
+        $router->group('/vaccinations', function (Router $router) {
+            $router->get('', [VaccinationController::class, 'lister']);
+            $router->get('/nouveau', [VaccinationController::class, 'formulaireCreation']);
+            $router->post('/enregistrer', [VaccinationController::class, 'enregistrer']);
+            $router->get('/@id:[0-9]+', [VaccinationController::class, 'afficher']);
+            $router->get('/@id:[0-9]+/modifier', [VaccinationController::class, 'formulaireModification']);
+            $router->post('/@id:[0-9]+/modifier', [VaccinationController::class, 'mettreAJour']);
         }, [
             function () {
                 $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);

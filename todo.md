@@ -298,11 +298,11 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 
 ### Vaccinations — 3929
 
-- [ ] Modèle `Vaccination` et recherche des rappels à venir.
-- [ ] Contrôleur et vues `liste`, `detail`, `formulaire`.
-- [ ] Vérifier l'animal, le vaccin et le vétérinaire avant insertion.
-- [ ] Afficher la date de rappel et l'historique depuis la fiche de l'animal.
-- [ ] Tests des dates et des droits.
+- [X] Modèle `Vaccination` et recherche des rappels à venir.
+- [X] Contrôleur et vues `liste`, `detail`, `formulaire`.
+- [X] Vérifier l'animal, le vaccin et le vétérinaire avant insertion.
+- [X] Afficher la date de rappel et l'historique depuis la fiche de l'animal.
+- [X] Tests des dates et des droits.
 
 ### Produits et ventes — 3929 puis 4190
 
