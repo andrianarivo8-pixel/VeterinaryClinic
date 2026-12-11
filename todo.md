@@ -314,10 +314,10 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 
 ### Profil et paramètres — 3929
 
-- [ ] `ProfileController` et vues `show`, `edit`, `change_password`.
-- [ ] Modifier nom, prénom, e-mail et téléphone sans accepter de champ rôle.
-- [ ] Changer le mot de passe uniquement après vérification de l'ancien.
-- [ ] Régénérer la session après changement sensible et tester les sessions expirées.
+- [X] `ProfileController` et vues `show`, `edit`, `change_password`.
+- [X] Modifier nom, prénom, e-mail et téléphone sans accepter de champ rôle.
+- [X] Changer le mot de passe uniquement après vérification de l'ancien.
+- [X] Régénérer la session après changement sensible et tester les sessions expirées.
 
 ### Tableau de bord — 4190
 

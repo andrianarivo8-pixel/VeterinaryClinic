@@ -14,6 +14,7 @@ use App\Controller\AnimalController;
 use App\Controller\AppointmentController;
 use App\Controller\VaccinationController;
 use App\Controller\ProductController;
+use App\Controller\ProfileController;
 use App\Controller\PostController;
 use App\Controller\ProprietaireController;
 use App\Middleware\SecurityHeadersMiddleware;
@@ -51,6 +52,11 @@ $router->group('', function (Router $router) use ($config) {
         };
 
         $router->post('/deconnexion', [AuthController::class, 'deconnecter']);
+        $router->get('/profil', [ProfileController::class, 'afficher']);
+        $router->get('/profil/modifier', [ProfileController::class, 'formulaireModification']);
+        $router->post('/profil/modifier', [ProfileController::class, 'mettreAJour']);
+        $router->get('/profil/mot-de-passe', [ProfileController::class, 'formulaireMotDePasse']);
+        $router->post('/profil/mot-de-passe', [ProfileController::class, 'changerMotDePasse']);
 
         $router->group('/animaux', function (Router $router) use ($verifierPermission) {
             $router->get('', [AnimalController::class, 'lister']);

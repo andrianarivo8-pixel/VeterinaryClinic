@@ -62,6 +62,10 @@ $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
             </nav>
             <div class="nav-label">Compte</div>
             <nav class="side-nav" aria-label="Compte">
+                <a href="<?= escapeHtml($baseUrl) ?>profil">
+                    <span class="nav-icon" aria-hidden="true">◎</span>
+                    Mon profil
+                </a>
                 <form action="<?= escapeHtml($baseUrl) ?>deconnexion" method="POST">
                     <button class="side-nav-action" type="submit">
                         <span class="nav-icon" aria-hidden="true">↪</span>

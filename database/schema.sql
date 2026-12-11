@@ -9,7 +9,8 @@ CREATE TABLE utilisateurs (
     nom TEXT NOT NULL,
     prenom TEXT NOT NULL,
     mail TEXT NOT NULL UNIQUE,
-    mdp TEXT NOT NULL
+    mdp TEXT NOT NULL,
+    telephone TEXT
 );
 
 CREATE TABLE roles (
