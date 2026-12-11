@@ -136,6 +136,7 @@ $substitutions = [
 
 if ($db instanceof SimplePdo) {
     $substitutions[SimplePdo::class] = $db;
+    $substitutions[Authorization::class] = $authorization;
 }
 
 $container = $container->addRule('*', [
@@ -147,6 +148,7 @@ $container = $container->addRule(Config::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
+    $container = $container->addRule(Authorization::class, ['shared' => true]);
 }
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {

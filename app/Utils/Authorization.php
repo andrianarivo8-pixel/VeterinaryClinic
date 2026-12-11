@@ -11,6 +11,21 @@ use PDO;
 /** Provides the current user's server-side roles to controllers and views. */
 class Authorization
 {
+    /** @var array<string,array<int,string>> */
+    private const PERMISSIONS = [
+        'proprietaires.consulter' => ['UTILISATEUR', 'VETERINAIRE', 'GESTIONNAIRE', 'ADMINISTRATEUR'],
+        'proprietaires.gerer' => ['UTILISATEUR', 'ADMINISTRATEUR'],
+        'animaux.consulter' => ['UTILISATEUR', 'VETERINAIRE', 'GESTIONNAIRE', 'ADMINISTRATEUR'],
+        'animaux.gerer' => ['UTILISATEUR', 'ADMINISTRATEUR'],
+        'rendezvous.consulter' => ['UTILISATEUR', 'VETERINAIRE', 'GESTIONNAIRE', 'ADMINISTRATEUR'],
+        'rendezvous.gerer' => ['UTILISATEUR', 'VETERINAIRE', 'ADMINISTRATEUR'],
+        'historique_medical.consulter' => ['VETERINAIRE', 'ADMINISTRATEUR'],
+        'vaccinations.consulter' => ['VETERINAIRE', 'ADMINISTRATEUR'],
+        'vaccinations.gerer' => ['VETERINAIRE', 'ADMINISTRATEUR'],
+        'produits.consulter' => ['GESTIONNAIRE', 'ADMINISTRATEUR'],
+        'produits.gerer' => ['GESTIONNAIRE', 'ADMINISTRATEUR'],
+        'utilisateurs.gerer' => ['ADMINISTRATEUR'],
+    ];
     private SimplePdo $db;
     private Session $session;
     /** @var array<int,string>|null */
@@ -25,6 +40,17 @@ class Authorization
     public function aRole(string $role): bool
     {
         return in_array(strtoupper($role), $this->roles(), true);
+    }
+
+    public function aPermission(string $permission): bool
+    {
+        $rolesAutorises = self::PERMISSIONS[$permission] ?? [];
+        foreach ($rolesAutorises as $role) {
+            if ($this->aRole($role)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function rolePrincipal(): string

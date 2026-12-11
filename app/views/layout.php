@@ -9,9 +9,11 @@ $flashMessages = isset($flash_messages) && is_array($flash_messages) ? $flash_me
 $isAuthPage = isset($is_auth_page) && $is_auth_page === true;
 $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
 $autorisationDisponible = isset($autorisation) && $autorisation instanceof \App\Utils\Authorization;
-$estUtilisateur = $autorisationDisponible && $autorisation->aRole('UTILISATEUR');
-$estVeterinaire = $autorisationDisponible && $autorisation->aRole('VETERINAIRE');
-$estGestionnaire = $autorisationDisponible && $autorisation->aRole('GESTIONNAIRE');
+$peutConsulterProprietaires = $autorisationDisponible && $autorisation->aPermission('proprietaires.consulter');
+$peutConsulterAnimaux = $autorisationDisponible && $autorisation->aPermission('animaux.consulter');
+$peutConsulterRendezvous = $autorisationDisponible && $autorisation->aPermission('rendezvous.consulter');
+$peutConsulterVaccinations = $autorisationDisponible && $autorisation->aPermission('vaccinations.consulter');
+$peutConsulterProduits = $autorisationDisponible && $autorisation->aPermission('produits.consulter');
 $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
 ?>
 <!DOCTYPE html>
@@ -37,23 +39,23 @@ $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
             </a>
             <div class="nav-label">Espace de travail</div>
             <nav class="side-nav" aria-label="Espace utilisateur">
-                <?php if ($estUtilisateur): ?><a class="active" href="<?= escapeHtml($baseUrl) ?>proprietaires" aria-current="page">
+                <?php if ($peutConsulterProprietaires): ?><a class="active" href="<?= escapeHtml($baseUrl) ?>proprietaires" aria-current="page">
                     <span class="nav-icon" aria-hidden="true">♙</span>
                     Propriétaires
                 </a>
-                <a href="<?= escapeHtml($baseUrl) ?>animaux">
+                <?php if ($peutConsulterAnimaux): ?><a href="<?= escapeHtml($baseUrl) ?>animaux">
                     <span class="nav-icon" aria-hidden="true">🐾</span>
                     Animaux
-                </a>
-                <a href="<?= escapeHtml($baseUrl) ?>rendezvous">
+                </a><?php endif; ?>
+                <?php if ($peutConsulterRendezvous): ?><a href="<?= escapeHtml($baseUrl) ?>rendezvous">
                     <span class="nav-icon" aria-hidden="true">▦</span>
                     Rendez-vous
                 </a><?php endif; ?>
-                <?php if ($estVeterinaire): ?><a href="<?= escapeHtml($baseUrl) ?>vaccinations">
+                <?php if ($peutConsulterVaccinations): ?><a href="<?= escapeHtml($baseUrl) ?>vaccinations">
                     <span class="nav-icon" aria-hidden="true">✚</span>
                     Vaccinations
                 </a><?php endif; ?>
-                <?php if ($estGestionnaire): ?><a href="<?= escapeHtml($baseUrl) ?>produits">
+                <?php if ($peutConsulterProduits): ?><a href="<?= escapeHtml($baseUrl) ?>produits">
                     <span class="nav-icon" aria-hidden="true">▤</span>
                     Produits
                 </a><?php endif; ?>

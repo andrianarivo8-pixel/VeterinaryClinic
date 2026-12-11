@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Middleware;
 
 use App\Controller\AuthController;
+use App\Utils\Authorization;
 use flight\Engine;
 use flight\database\SimplePdo;
 use flight\Session;
@@ -15,17 +16,20 @@ class RoleMiddleware
     private AuthController $auth;
     private SimplePdo $db;
     private Session $session;
+    private Authorization $authorization;
 
     public function __construct(
         Engine $app,
         AuthController $auth,
         SimplePdo $db,
-        Session $session
+        Session $session,
+        Authorization $authorization
     ) {
         $this->app = $app;
         $this->auth = $auth;
         $this->db = $db;
         $this->session = $session;
+        $this->authorization = $authorization;
     }
 
     public function verifier(string $role): void
@@ -51,6 +55,19 @@ class RoleMiddleware
         ]);
 
         if ((int) $requete->fetchColumn() === 0) {
+            http_response_code(403);
+            $this->app->phpView()->render('erreurs/403', []);
+            exit;
+        }
+    }
+
+    public function verifierPermission(string $permission): void
+    {
+        if (!$this->auth->estConnecte()) {
+            $this->app->redirect('/connexion');
+            exit;
+        }
+        if (!$this->authorization->aPermission($permission)) {
             http_response_code(403);
             $this->app->phpView()->render('erreurs/403', []);
             exit;
