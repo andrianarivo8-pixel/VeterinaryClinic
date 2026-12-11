@@ -1,4 +1,4 @@
-TODO - Clinique vétérinaire (FlightPHP + SQLite)
+* [ ] 
 
 Binôme : 3929 (initialisation, pages, connexion) et 4190 (base de données, partie métier)
 
@@ -282,11 +282,11 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 
 ### Rendez-vous — 3929
 
-- [ ] Modèle `Appointment` : création, modification, recherche par date/vétérinaire/statut et annulation.
-- [ ] Contrôleur et vues `liste`, `detail`, `formulaire`.
-- [ ] Vérifier que l'animal, le propriétaire et le vétérinaire existent avant l'enregistrement.
-- [ ] Gérer les statuts prévu, confirmé, honoré, non honoré et annulé.
-- [ ] Tests de validation et d'accès.
+- [X] Modèle `Appointment` : création, modification, recherche par date/vétérinaire/statut et annulation.
+- [X] Contrôleur et vues `liste`, `detail`, `formulaire`.
+- [X] Vérifier l'animal et le vétérinaire avant l'enregistrement ; le propriétaire est récupéré par la liaison de l'animal.
+- [X] Gérer les statuts en attente, confirmé, honoré, non honoré et annulé.
+- [X] Tests de validation et d'accès.
 
 ### Consultations et prescriptions — 4190
 

@@ -11,6 +11,7 @@
 use App\Controller\HomeController;
 use App\Controller\AuthController;
 use App\Controller\AnimalController;
+use App\Controller\AppointmentController;
 use App\Controller\PostController;
 use App\Controller\ProprietaireController;
 use App\Middleware\SecurityHeadersMiddleware;
@@ -50,6 +51,21 @@ $router->group('', function (Router $router) use ($config) {
             $router->get('/@id:[0-9]+/modifier', [AnimalController::class, 'formulaireModification']);
             $router->post('/@id:[0-9]+/modifier', [AnimalController::class, 'mettreAJour']);
             $router->post('/@id:[0-9]+/archiver', [AnimalController::class, 'archiver']);
+        }, [
+            function () {
+                $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);
+                $middleware->verifier('UTILISATEUR');
+            }
+        ]);
+
+        $router->group('/rendezvous', function (Router $router) {
+            $router->get('', [AppointmentController::class, 'lister']);
+            $router->get('/nouveau', [AppointmentController::class, 'formulaireCreation']);
+            $router->post('/enregistrer', [AppointmentController::class, 'enregistrer']);
+            $router->get('/@id:[0-9]+', [AppointmentController::class, 'afficher']);
+            $router->get('/@id:[0-9]+/modifier', [AppointmentController::class, 'formulaireModification']);
+            $router->post('/@id:[0-9]+/modifier', [AppointmentController::class, 'mettreAJour']);
+            $router->post('/@id:[0-9]+/annuler', [AppointmentController::class, 'annuler']);
         }, [
             function () {
                 $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);
