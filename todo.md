@@ -302,12 +302,12 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 - [X] Contrôleur et vues `liste`, `detail`, `formulaire`.
 - [X] Vérifier l'animal, le vaccin et le vétérinaire avant insertion.
 - [X] Afficher la date de rappel et l'historique depuis la fiche de l'animal.
-- [X] Tests des dates et des droits.
+- [X] Tests des dates et des droits ; module réservé au rôle `VETERINAIRE` côté serveur.
 
 ### Produits et ventes — 3929 puis 4190
 
-- [ ] 3929 : modèle, contrôleur et vues `Product` : liste, détail, création, modification, prix et stock faible.
-- [ ] 3929 : appliquer les droits de lecture/écriture selon la décision du binôme.
+- [X] 3929 : modèle, contrôleur et vues `Product` : liste, détail, création, modification, prix et stock faible.
+- [X] 3929 : appliquer les droits de lecture/écriture ; module réservé au rôle `GESTIONNAIRE` côté serveur.
 - [ ] 4190 : modèle, contrôleur et vues `Sale` avec plusieurs lignes et quantités.
 - [ ] 4190 : copier le prix unitaire au moment de la vente et recalculer le total côté serveur.
 - [ ] Ensemble : empêcher une suppression incohérente d'un produit référencé dans une vente.

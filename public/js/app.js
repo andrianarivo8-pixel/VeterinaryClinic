@@ -24,22 +24,27 @@ document.addEventListener('DOMContentLoaded',()=>{
  const ownerOptions=document.querySelectorAll('[data-owner-option]');
  const ownerNoResult=document.querySelector('[data-owner-no-result]');
  const ownerCount=document.querySelector('[data-owner-count]');
+ const ownerVisible=document.querySelector('[data-owner-visible]');
+ const normalizeOwnerSearch=value=>value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
  const updateOwnerCount=()=>{
   if(ownerCount) ownerCount.textContent=String(document.querySelectorAll('[data-owner-option] input:checked').length)+' sélectionné(s)';
  };
  const filterOwners=()=>{
-  const query=ownerSearch ? ownerSearch.value.toLocaleLowerCase().trim() : '';
+  const query=ownerSearch ? normalizeOwnerSearch(ownerSearch.value) : '';
   const type=ownerSearchType ? ownerSearchType.value : 'name';
   let visible=0;
   ownerOptions.forEach(option=>{
-   const value=type==='phone' ? option.dataset.phone : type==='id' ? option.dataset.id : option.dataset.name;
+   const rawValue=type==='phone' ? option.dataset.phone : type==='id' ? option.dataset.id : option.dataset.name;
+   const value=normalizeOwnerSearch(rawValue || '');
    const match=query===''||value.includes(query);
    option.hidden=!match;
    if(match) visible++;
   });
   if(ownerNoResult) ownerNoResult.hidden=visible!==0;
+  if(ownerVisible) ownerVisible.textContent=visible+' résultat(s)';
  };
  if(ownerSearchButton) ownerSearchButton.addEventListener('click',filterOwners);
+ if(ownerSearch) ownerSearch.addEventListener('input',filterOwners);
  if(ownerSearch) ownerSearch.addEventListener('keydown',event=>{
   if(event.key==='Enter'){event.preventDefault();filterOwners();}
  });
@@ -51,6 +56,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(ownerSearchType) ownerSearchType.addEventListener('change',filterOwners);
  ownerOptions.forEach(option=>option.querySelector('input')?.addEventListener('change',updateOwnerCount));
  updateOwnerCount();
+ filterOwners();
  document.querySelectorAll('.form-archiver').forEach(form=>{
   form.addEventListener('submit',event=>{
    if(!confirm(form.dataset.confirmation || 'Voulez-vous vraiment archiver ce propriétaire ?')) event.preventDefault();

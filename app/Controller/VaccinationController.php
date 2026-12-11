@@ -7,7 +7,6 @@ namespace App\Controller;
 use App\Model\Vaccination;
 use flight\database\SimplePdo;
 use flight\Engine;
-use flight\util\Collection;
 use Throwable;
 
 class VaccinationController

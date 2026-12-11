@@ -8,6 +8,11 @@ $filAriane = isset($fil_ariane) && is_array($fil_ariane) ? $fil_ariane : [];
 $flashMessages = isset($flash_messages) && is_array($flash_messages) ? $flash_messages : [];
 $isAuthPage = isset($is_auth_page) && $is_auth_page === true;
 $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
+$autorisationDisponible = isset($autorisation) && $autorisation instanceof \App\Utils\Authorization;
+$estUtilisateur = $autorisationDisponible && $autorisation->aRole('UTILISATEUR');
+$estVeterinaire = $autorisationDisponible && $autorisation->aRole('VETERINAIRE');
+$estGestionnaire = $autorisationDisponible && $autorisation->aRole('GESTIONNAIRE');
+$rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -32,7 +37,7 @@ $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
             </a>
             <div class="nav-label">Espace de travail</div>
             <nav class="side-nav" aria-label="Espace utilisateur">
-                <a class="active" href="<?= escapeHtml($baseUrl) ?>proprietaires" aria-current="page">
+                <?php if ($estUtilisateur): ?><a class="active" href="<?= escapeHtml($baseUrl) ?>proprietaires" aria-current="page">
                     <span class="nav-icon" aria-hidden="true">♙</span>
                     Propriétaires
                 </a>
@@ -43,11 +48,15 @@ $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
                 <a href="<?= escapeHtml($baseUrl) ?>rendezvous">
                     <span class="nav-icon" aria-hidden="true">▦</span>
                     Rendez-vous
-                </a>
-                <a href="<?= escapeHtml($baseUrl) ?>vaccinations">
+                </a><?php endif; ?>
+                <?php if ($estVeterinaire): ?><a href="<?= escapeHtml($baseUrl) ?>vaccinations">
                     <span class="nav-icon" aria-hidden="true">✚</span>
                     Vaccinations
-                </a>
+                </a><?php endif; ?>
+                <?php if ($estGestionnaire): ?><a href="<?= escapeHtml($baseUrl) ?>produits">
+                    <span class="nav-icon" aria-hidden="true">▤</span>
+                    Produits
+                </a><?php endif; ?>
             </nav>
             <div class="nav-label">Compte</div>
             <nav class="side-nav" aria-label="Compte">
@@ -61,7 +70,7 @@ $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
             <div class="sidebar-bottom">
                 <div class="profile-mini">
                     <div class="avatar" aria-hidden="true">U</div>
-                    <div><strong>Utilisateur</strong><small>UTILISATEUR</small></div>
+                    <div><strong><?= escapeHtml($rolePrincipal !== '' ? ucfirst(strtolower($rolePrincipal)) : 'Compte') ?></strong><small><?= escapeHtml($rolePrincipal !== '' ? $rolePrincipal : 'NON CONNECTÉ') ?></small></div>
                 </div>
             </div>
         </aside>

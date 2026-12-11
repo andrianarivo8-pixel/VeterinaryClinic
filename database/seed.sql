@@ -218,13 +218,13 @@ VALUES
 -- =========================================
 
 INSERT INTO produits
-(id_produit, nom, description, prix_unitaire)
+(id_produit, nom, description, prix_unitaire, stock)
 VALUES
-(1, 'Croquettes chien', 'Sac de croquettes pour chien', 45000),
-(2, 'Croquettes chat', 'Sac de croquettes pour chat', 35000),
-(3, 'Shampoing vétérinaire', 'Shampoing pour animaux', 20000),
-(4, 'Collier antiparasitaire', 'Collier contre les parasites', 25000),
-(5, 'Jouet pour animaux', 'Jouet pour chien et chat', 10000);
+(1, 'Croquettes chien', 'Sac de croquettes pour chien', 45000, 12),
+(2, 'Croquettes chat', 'Sac de croquettes pour chat', 35000, 8),
+(3, 'Shampoing vétérinaire', 'Shampoing pour animaux', 20000, 3),
+(4, 'Collier antiparasitaire', 'Collier contre les parasites', 25000, 0),
+(5, 'Jouet pour animaux', 'Jouet pour chien et chat', 10000, 15);
 
 
 -- =========================================

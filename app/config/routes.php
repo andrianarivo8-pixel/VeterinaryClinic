@@ -13,6 +13,7 @@ use App\Controller\AuthController;
 use App\Controller\AnimalController;
 use App\Controller\AppointmentController;
 use App\Controller\VaccinationController;
+use App\Controller\ProductController;
 use App\Controller\PostController;
 use App\Controller\ProprietaireController;
 use App\Middleware\SecurityHeadersMiddleware;
@@ -84,7 +85,21 @@ $router->group('', function (Router $router) use ($config) {
         }, [
             function () {
                 $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);
-                $middleware->verifier('UTILISATEUR');
+                $middleware->verifier('VETERINAIRE');
+            }
+        ]);
+
+        $router->group('/produits', function (Router $router) {
+            $router->get('', [ProductController::class, 'lister']);
+            $router->get('/nouveau', [ProductController::class, 'formulaireCreation']);
+            $router->post('/enregistrer', [ProductController::class, 'enregistrer']);
+            $router->get('/@id:[0-9]+', [ProductController::class, 'afficher']);
+            $router->get('/@id:[0-9]+/modifier', [ProductController::class, 'formulaireModification']);
+            $router->post('/@id:[0-9]+/modifier', [ProductController::class, 'mettreAJour']);
+        }, [
+            function () {
+                $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);
+                $middleware->verifier('GESTIONNAIRE');
             }
         ]);
 

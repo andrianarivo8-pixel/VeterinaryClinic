@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Utils;
+
+use flight\Session;
+use flight\database\SimplePdo;
+use PDO;
+
+/** Provides the current user's server-side roles to controllers and views. */
+class Authorization
+{
+    private SimplePdo $db;
+    private Session $session;
+    /** @var array<int,string>|null */
+    private ?array $roles = null;
+
+    public function __construct(SimplePdo $db, Session $session)
+    {
+        $this->db = $db;
+        $this->session = $session;
+    }
+
+    public function aRole(string $role): bool
+    {
+        return in_array(strtoupper($role), $this->roles(), true);
+    }
+
+    public function rolePrincipal(): string
+    {
+        foreach (['ADMINISTRATEUR', 'VETERINAIRE', 'GESTIONNAIRE', 'UTILISATEUR'] as $role) {
+            if ($this->aRole($role)) {
+                return $role;
+            }
+        }
+        return '';
+    }
+
+    /** @return array<int,string> */
+    private function roles(): array
+    {
+        if ($this->roles !== null) {
+            return $this->roles;
+        }
+        $idUtilisateur = $this->session->get('auth_user_id');
+        if (!is_int($idUtilisateur) && !is_numeric($idUtilisateur)) {
+            return $this->roles = [];
+        }
+        $statement = $this->db->prepare(
+            'SELECT UPPER(r.nom) FROM utilisateur_role ur
+             INNER JOIN roles r ON r.id_role = ur.id_role
+             WHERE ur.id_utilisateur = :id'
+        );
+        $statement->execute([':id' => (int) $idUtilisateur]);
+        return $this->roles = array_map('strval', $statement->fetchAll(PDO::FETCH_COLUMN));
+    }
+}
