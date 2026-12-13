@@ -71,7 +71,7 @@ $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
                     <span class="nav-icon" aria-hidden="true">▦</span>
                     Rendez-vous
                 </a>
-                <a class="active" href="<?= escapeHtml($baseUrl) ?>veterinaires" aria-current="page">
+                <a href="<?= escapeHtml($baseUrl) ?>veterinaires">
                     <span class="nav-icon" aria-hidden="true">💉</span>
                     Vétérinaires
                 </a>
