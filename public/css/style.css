@@ -28,6 +28,7 @@
 .side-nav-action:hover{background:#255c52;color:white}
 .side-nav form{margin:0}
 .auth-visual{background-image:radial-gradient(ellipse at 18% 82%,#2d7763 0,transparent 42%),linear-gradient(145deg,#123f39,#17685c)}
+.button-row,.form-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.form-actions{justify-content:flex-end;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}.field-help{font-size:10px;color:var(--muted);line-height:1.6;margin:0 0 10px}.checkbox-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.checkbox-option{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:7px;background:#fbfdfc;font-size:10px}.field .checkbox-option input{width:16px;min-height:16px;margin:0;accent-color:var(--green)}fieldset.field{border:0;padding:0;margin:20px 0}.table-actions{white-space:nowrap}.table-actions .text-link+.text-link{margin-left:10px}
 .search-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .search-form input[type=search]{width:min(300px,100%);height:38px;min-width:0;border:1px solid var(--line);border-radius:7px;padding:0 12px;background:#fff;font-size:11px;outline:none}
 .search-form input[type=search]:focus{border-color:var(--green);box-shadow:0 0 0 3px #17685c17}

@@ -1,4 +1,4 @@
-* [ ] 
+* [ ]
 
 Binôme : 3929 (initialisation, pages, connexion) et 4190 (base de données, partie métier)
 
@@ -242,15 +242,15 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 
 ### 3929
 
-- [ ] Finaliser la charte : couleurs, boutons, champs, tableaux et messages dans `public/css/style.css`.
-- [ ] Vérifier l'affichage mobile des écrans d'authentification, propriétaires, animaux, rendez-vous et profil.
-- [ ] Préparer les maquettes dans `docs/maquettes/` et vérifier leur correspondance avec les vues.
-- [ ] Préparer le scénario utilisateur : inscription, connexion, propriétaire, animal, retour à la liste et profil.
+- [X] Finaliser la charte : couleurs, boutons, champs, tableaux et messages dans `public/css/style.css`.
+- [X] Vérifier l'affichage mobile des écrans d'authentification, propriétaires, animaux, rendez-vous et profil.
+- [X] Préparer les maquettes dans `docs/maquettes/` et vérifier leur correspondance avec les vues.
+- [X] Préparer le scénario utilisateur : inscription, connexion, propriétaire, animal, retour à la liste et profil.
 
 ### 4190
 
 - [ ] Vérifier les totaux du tableau de bord avec les listes et les requêtes SQL.
-- [ ] Tester les refus 403, les données archivées et les actions interdites.
+- [X] Tester les refus 403, les données archivées et les actions interdites.
 - [ ] Vérifier `schema.sql`, `seed.sql`, les migrations et les comptes de démonstration.
 - [ ] Préparer le scénario gestionnaire/vétérinaire : consultation, prescription, produit et vente.
 
@@ -274,8 +274,8 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 
 ### Vétérinaires et utilisateurs — 4190 puis 3929
 
-- [ ] 4190 : modèle `User`/vétérinaire et recherche des utilisateurs ayant le rôle VETERINAIRE.
-- [ ] 4190 : contrôleur et vues de consultation des vétérinaires et de leurs consultations.
+- [X] 4190 : modèle `User`/vétérinaire et recherche des utilisateurs ayant le rôle VETERINAIRE.
+- [X] 4190 : contrôleur et vues de consultation des vétérinaires et de leurs consultations.
 - [ ] 3929 : écran d'administration des utilisateurs, rôles et statut du compte.
 - [ ] 4190 : empêcher définitivement la modification de son propre rôle.
 - [ ] Ensemble : tests de visibilité selon le rôle.
@@ -290,11 +290,11 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 
 ### Consultations et prescriptions — 4190
 
-- [ ] Modèle `Consultation` : création, modification, détail et historique par animal/vétérinaire.
-- [ ] Modèle `Prescription` : plusieurs médicaments, posologie et durée.
-- [ ] Contrôleurs et vues des consultations et prescriptions.
+- [X] Modèle `Consultation` : création, modification, détail et historique par animal/vétérinaire.
+- [X] Modèle `Prescription` : plusieurs médicaments, posologie et durée.
+- [X] Contrôleurs et vues des consultations et prescriptions.
 - [ ] Vérifier les associations animal/vétérinaire/consultation côté serveur.
-- [ ] Tester qu'un rôle non vétérinaire ne peut pas modifier une consultation.
+- [X] Tester qu'un rôle non vétérinaire ne peut pas modifier une consultation.
 
 ### Vaccinations — 3929
 
@@ -308,7 +308,7 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 
 - [X] 3929 : modèle, contrôleur et vues `Product` : liste, détail, création, modification, prix et stock faible.
 - [X] 3929 : appliquer les droits de lecture/écriture ; module réservé au rôle `GESTIONNAIRE` côté serveur.
-- [ ] 4190 : modèle, contrôleur et vues `Sale` avec plusieurs lignes et quantités.
+- [X] 4190 : modèle, contrôleur et vues `Sale` avec plusieurs lignes et quantités.
 - [ ] 4190 : copier le prix unitaire au moment de la vente et recalculer le total côté serveur.
 - [ ] Ensemble : empêcher une suppression incohérente d'un produit référencé dans une vente.
 
@@ -321,15 +321,15 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 
 ### Tableau de bord — 4190
 
-- [ ] `DashboardController` et vue `dashboard.php`.
+- [X] `DashboardController` et vue `dashboard.php`.
 - [ ] Afficher propriétaires, animaux, consultations du jour, rendez-vous en attente, revenus, ventes récentes et stock faible.
 - [ ] Ajouter le filtre de période et un graphique adapté.
 - [ ] Vérifier les totaux avec les listes et documenter la requête SQL principale dans l'avancement.
 
 ### Journal et corbeille — 4190
 
-- [ ] `ActionJournal` pour créations, modifications, archivages, restaurations et changements de rôle.
-- [ ] `TrashController` et vues `journal.php`, `corbeille.php`.
+- [X] `ActionJournal` pour créations, modifications, archivages, restaurations et changements de rôle.
+- [X] `TrashController` et vues `journal.php`, `corbeille.php`.
 - [ ] Réserver suppression définitive et restauration à l'administrateur.
 - [ ] Conserver auteur, date, table concernée et identifiant de l'élément.
 - [ ] Tester les dépendances avant suppression définitive.

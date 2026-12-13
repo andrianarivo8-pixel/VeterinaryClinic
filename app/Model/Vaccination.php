@@ -123,7 +123,13 @@ class Vaccination
     /** @return array<int,array<string,mixed>> */
     public function veterinaires(): array
     {
-        return $this->db->runQuery('SELECT v.id_veterinaire, u.nom, u.prenom FROM veterinaires v INNER JOIN utilisateurs u ON u.id_utilisateur = v.id_utilisateur ORDER BY u.nom')->fetchAll(PDO::FETCH_ASSOC);
+        return $this->db->runQuery(
+            'SELECT v.id_veterinaire, u.nom, u.prenom
+             FROM veterinaires v
+             INNER JOIN utilisateurs u ON u.id_utilisateur = v.id_utilisateur
+             WHERE u.statut = \'ACTIF\'
+             ORDER BY u.nom'
+        )->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /** @param array<string,mixed> $donnees */

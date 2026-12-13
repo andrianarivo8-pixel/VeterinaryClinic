@@ -27,7 +27,7 @@ ob_start();
         <div class="auth-box">
             <span class="eyebrow">CRÉER UN COMPTE</span>
             <h2>Inscription</h2>
-            <p class="auth-intro">Créez votre compte pour accéder à votre espace clinique.</p>
+            <p class="auth-intro">Créez votre compte. Un administrateur devra lui attribuer un rôle et l’activer.</p>
             <?php if (isset($erreurs['general'])): ?><p class="alert alert-error"><?= escapeHtml($erreurs['general']) ?></p><?php endif; ?>
             <form class="auth-form" method="post" action="<?= escapeHtml($base_url) ?>inscription">
                 <input type="hidden" name="csrf_token" value="<?= escapeHtml($csrf_token) ?>">

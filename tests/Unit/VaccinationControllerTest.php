@@ -23,7 +23,10 @@ class VaccinationControllerTest extends TestCase
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
-        $this->db->exec('CREATE TABLE utilisateurs (id_utilisateur INTEGER PRIMARY KEY, nom TEXT, prenom TEXT)');
+        $this->db->exec("CREATE TABLE utilisateurs (
+            id_utilisateur INTEGER PRIMARY KEY, nom TEXT, prenom TEXT,
+            statut TEXT NOT NULL DEFAULT 'ACTIF'
+        )");
         $this->db->exec('CREATE TABLE veterinaires (id_veterinaire INTEGER PRIMARY KEY, id_utilisateur INTEGER)');
         $this->db->exec('CREATE TABLE animaux (id_animal INTEGER PRIMARY KEY, nom TEXT, archive INTEGER DEFAULT 0)');
         $this->db->exec('CREATE TABLE vaccins (id_vaccin INTEGER PRIMARY KEY, nom TEXT)');

@@ -157,6 +157,7 @@ class Appointment
         return $this->db->runQuery(
             'SELECT v.id_veterinaire, u.nom, u.prenom
              FROM veterinaires v INNER JOIN utilisateurs u ON u.id_utilisateur = v.id_utilisateur
+             WHERE u.statut = \'ACTIF\'
              ORDER BY u.nom, u.prenom'
         )->fetchAll(PDO::FETCH_ASSOC);
     }

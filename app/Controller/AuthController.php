@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\Utilisateur;
 use App\Utils\Config;
 use App\Utils\ActionJournal;
 use App\Utils\FlashMessages;
@@ -95,19 +96,10 @@ class AuthController
         try {
             $this->db->beginTransaction();
             $this->db->runQuery(
-                'INSERT INTO utilisateurs (nom, prenom, mail, mdp) VALUES (?, ?, ?, ?)',
-                [$donnees['nom'], $donnees['prenom'], $mail, password_hash($donnees['mdp'], PASSWORD_DEFAULT)]
+                'INSERT INTO utilisateurs (nom, prenom, mail, mdp, statut) VALUES (?, ?, ?, ?, ?)',
+                [$donnees['nom'], $donnees['prenom'], $mail, password_hash($donnees['mdp'], PASSWORD_DEFAULT), 'EN_ATTENTE']
             );
             $idUtilisateur = (int) $this->db->lastInsertId();
-            $role = $this->db->fetchRow('SELECT id_role FROM roles WHERE nom = ?', ['UTILISATEUR']);
-            if ($role === null) {
-                throw new PDOException('Le rôle UTILISATEUR est absent.');
-            }
-            $roleData = $role->getData();
-            $this->db->runQuery(
-                'INSERT INTO utilisateur_role (id_utilisateur, id_role) VALUES (?, ?)',
-                [$idUtilisateur, (int) ($roleData['id_role'] ?? 0)]
-            );
             $this->journal->enregistrer(
                 'INSCRIPTION',
                 'utilisateurs',
@@ -129,7 +121,9 @@ class AuthController
             return;
         }
 
-        $this->flashMessages->success('Votre compte a été créé avec succès. Vous pouvez vous connecter.');
+        $this->flashMessages->success(
+            'Votre compte a été créé. Un administrateur doit lui attribuer un rôle et l’activer avant votre première connexion.'
+        );
         $this->app->redirect($this->config->baseUrl() . 'connexion');
     }
 
@@ -157,7 +151,7 @@ class AuthController
         }
 
         $utilisateur = $this->db->fetchRow(
-            'SELECT id_utilisateur, nom, prenom, mail, mdp FROM utilisateurs WHERE mail = ?',
+            'SELECT id_utilisateur, nom, prenom, mail, mdp, statut FROM utilisateurs WHERE mail = ?',
             [$mail]
         );
         $utilisateurData = $utilisateur instanceof Collection ? $utilisateur->getData() : null;
@@ -166,6 +160,16 @@ class AuthController
             $this->enregistrerEchecConnexion();
             $this->renderForm('auth/connexion', 'Connexion — Docteur Pet', [
                 'general' => 'E-mail ou mot de passe incorrect.',
+            ], ['mail' => $mail]);
+            return;
+        }
+
+        if (!(new Utilisateur($this->db))->statutPeutSeConnecter((int) $utilisateurData['id_utilisateur'])) {
+            $message = strtoupper((string) ($utilisateurData['statut'] ?? '')) === 'SUSPENDU'
+                ? 'Ce compte est suspendu. Contactez un administrateur.'
+                : 'Ce compte attend l’attribution d’un rôle et son activation par un administrateur.';
+            $this->renderForm('auth/connexion', 'Connexion — Docteur Pet', [
+                'general' => $message,
             ], ['mail' => $mail]);
             return;
         }
@@ -216,7 +220,11 @@ class AuthController
             $this->session->clear()->regenerate(true);
             return false;
         }
-        return (int) $userId > 0;
+        if ((int) $userId <= 0 || !(new Utilisateur($this->db))->statutPeutSeConnecter((int) $userId)) {
+            $this->session->clear()->regenerate(true);
+            return false;
+        }
+        return true;
     }
 
     public function csrfToken(): string
@@ -278,7 +286,10 @@ class AuthController
 
     private function mailExiste(string $mail): bool
     {
-        return $this->db->fetchRow('SELECT id_utilisateur FROM utilisateurs WHERE mail = ?', [$mail]) !== null;
+        return $this->db->fetchRow(
+            'SELECT id_utilisateur FROM utilisateurs WHERE LOWER(mail) = LOWER(?)',
+            [$mail]
+        ) !== null;
     }
 
     private function dureeSession(): int

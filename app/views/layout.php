@@ -21,6 +21,7 @@ $peutConsulterProduits = $autorisationDisponible && $autorisation->aPermission('
 $peutConsulterVentes = $autorisationDisponible && $autorisation->aPermission('ventes.consulter');
 $peutConsulterVeterinaires = $autorisationDisponible && $autorisation->aPermission('veterinaires.consulter');
 $peutConsulterConsultations = $autorisationDisponible && $autorisation->aPermission('consultations.consulter');
+$peutConsulterUtilisateurs = $autorisationDisponible && $autorisation->aPermission('utilisateurs.consulter');
 $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
 ?>
 <!DOCTYPE html>
@@ -108,6 +109,10 @@ $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
                 <?php if ($peutConsulterConsultations): ?><a href="<?= escapeHtml($baseUrl) ?>consultations">
                     <span class="nav-icon" aria-hidden="true">🩺</span>
                     Consultations
+                </a><?php endif; ?>
+                <?php if ($peutConsulterUtilisateurs): ?><a class="<?= $activeMenu === 'utilisateurs' ? 'active' : '' ?>" href="<?= escapeHtml($baseUrl) ?>utilisateurs" <?= $activeMenu === 'utilisateurs' ? 'aria-current="page"' : '' ?>>
+                    <span class="nav-icon" aria-hidden="true">♙</span>
+                    Utilisateurs
                 </a><?php endif; ?>
                 <?php if ($peutConsulterJournal): ?><a href="<?= escapeHtml($baseUrl) ?>journal">
                     <span class="nav-icon" aria-hidden="true">▤</span>

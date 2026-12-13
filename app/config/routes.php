@@ -23,6 +23,7 @@ use App\Controller\ConsultationController;
 use App\Controller\VenteController;
 use App\Controller\DashboardController;
 use App\Controller\TrashController;
+use App\Controller\UtilisateurController;
 
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -101,6 +102,21 @@ $router->group('', function (Router $router) use ($config) {
             $router->post('/corbeille/proprietaires/@id:[0-9]+/restaurer', [TrashController::class, 'restaurerProprietaire']);
             $router->post('/corbeille/animaux/@id:[0-9]+/restaurer', [TrashController::class, 'restaurerAnimal']);
         }, [$verifierPermission('journal.consulter')]);
+
+        // ---------------------------------------------
+        // UTILISATEURS — ADMINISTRATEUR
+        // ---------------------------------------------
+
+        $router->group('/utilisateurs', function (Router $router) use ($verifierPermission) {
+            $router->get('', [UtilisateurController::class, 'lister']);
+            $router->get('/@id:[0-9]+', [UtilisateurController::class, 'afficher']);
+            $router->group('', function (Router $router) {
+                $router->get('/nouveau', [UtilisateurController::class, 'formulaireCreation']);
+                $router->post('/enregistrer', [UtilisateurController::class, 'enregistrer']);
+                $router->get('/@id:[0-9]+/modifier', [UtilisateurController::class, 'formulaireModification']);
+                $router->post('/@id:[0-9]+/modifier', [UtilisateurController::class, 'mettreAJour']);
+            }, [$verifierPermission('utilisateurs.gerer')]);
+        }, [$verifierPermission('utilisateurs.consulter')]);
 
         // ---------------------------------------------
         // ANIMAUX

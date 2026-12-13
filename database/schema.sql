@@ -10,7 +10,9 @@ CREATE TABLE utilisateurs (
     prenom TEXT NOT NULL,
     mail TEXT NOT NULL UNIQUE,
     mdp TEXT NOT NULL,
-    telephone TEXT
+    telephone TEXT,
+    statut TEXT NOT NULL DEFAULT 'ACTIF'
+        CHECK (statut IN ('EN_ATTENTE', 'ACTIF', 'SUSPENDU'))
 );
 
 CREATE TABLE roles (

@@ -22,7 +22,7 @@ INSERT INTO utilisateurs
 (id_utilisateur, nom, prenom, mail, mdp, telephone)
 VALUES
 (1, 'Rakoto', 'Jean', 'jean.veto@clinique.mg',
- '$2y$12$oszclIz148VtHi/4asOO9g79G5cCXBUmbaUwrYmDxjmQlC6mXFK', '0340000001'),
+ '$2y$12$Dur6j35eOCnNYdFhhOb/ye2KIQ1i5c1tl1fjsMETJ6gpJU2y7CT8.', '0340000001'),
 (2, 'Rabe', 'Marie', 'marie.employe@clinique.mg',
  '$2y$12$jJq4qVYBi1Ez92zczD.HlOrvM1QlWJZA6ShvSvfD1YK.jWCtq2nSG', '0340000002'),
 (3, 'Andria', 'Paul', 'paul.gestion@clinique.mg',

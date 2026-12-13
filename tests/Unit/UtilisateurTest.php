@@ -23,7 +23,10 @@ class UtilisateurTest extends TestCase
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
-        $this->db->exec('CREATE TABLE utilisateurs (id_utilisateur INTEGER PRIMARY KEY, nom TEXT, prenom TEXT, mail TEXT)');
+        $this->db->exec("CREATE TABLE utilisateurs (
+            id_utilisateur INTEGER PRIMARY KEY, nom TEXT, prenom TEXT, mail TEXT,
+            statut TEXT NOT NULL DEFAULT 'ACTIF'
+        )");
         $this->db->exec('CREATE TABLE roles (id_role INTEGER PRIMARY KEY, nom TEXT)');
         $this->db->exec('CREATE TABLE utilisateur_role (id_utilisateur INTEGER, id_role INTEGER)');
         $this->db->exec('CREATE TABLE veterinaires (id_veterinaire INTEGER PRIMARY KEY, id_utilisateur INTEGER)');
@@ -49,10 +52,10 @@ class UtilisateurTest extends TestCase
         )');
 
         $this->db->exec("INSERT INTO roles VALUES (1, 'UTILISATEUR'), (8, 'VETERINAIRE')");
-        $this->db->exec("INSERT INTO utilisateurs VALUES
+        $this->db->exec("INSERT INTO utilisateurs (id_utilisateur, nom, prenom, mail) VALUES
             (10, 'Martin', 'Alice', 'alice@example.test'),
             (20, 'Rabe', 'Jean', 'jean@example.test')");
-        $this->db->exec('INSERT INTO utilisateur_role VALUES (10, 8), (20, 1)');
+        $this->db->exec('INSERT INTO utilisateur_role VALUES (10, 8), (20, 1), (10, 1)');
         $this->db->exec('INSERT INTO veterinaires VALUES (90, 10)');
         $this->db->exec("INSERT INTO animaux VALUES (4, 'Milo', 'Male')");
         $this->db->exec("INSERT INTO consultations VALUES
