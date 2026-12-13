@@ -86,6 +86,9 @@ class ConsultationController
             'date_consultation' => date('Y-m-d'),
             'prix_consultation' => '0',
             'id_veterinaire' => (new Consultation($this->db))->idVeterinairePourUtilisateur($this->idUtilisateurConnecte()) ?? '',
+            'prescriptions' => [
+                ['medicament' => '', 'posologie' => '', 'duree' => ''],
+            ],
         ]);
     }
 
@@ -177,11 +180,33 @@ class ConsultationController
         return http_build_query($parametres);
     }
 
-    /** @return array<string,string> */
+    /** @return array<string,mixed> */
     private function donneesRequete(int $idUtilisateur): array
     {
         $data = $this->app->request()->data;
         $idVeterinaire = (new Consultation($this->db))->idVeterinairePourUtilisateur($idUtilisateur);
+        $prescriptions = [];
+        $lignesPrescription = $data['prescriptions'] ?? [];
+        $prescriptionsInvalides = !is_array($lignesPrescription);
+        if (is_array($lignesPrescription)) {
+            foreach ($lignesPrescription as $ligne) {
+                if (!is_array($ligne)) {
+                    $prescriptionsInvalides = true;
+                    continue;
+                }
+                $prescriptions[] = [
+                    'medicament' => is_scalar($ligne['medicament'] ?? null)
+                        ? trim((string) $ligne['medicament'])
+                        : '',
+                    'posologie' => is_scalar($ligne['posologie'] ?? null)
+                        ? trim((string) $ligne['posologie'])
+                        : '',
+                    'duree' => is_scalar($ligne['duree'] ?? null)
+                        ? trim((string) $ligne['duree'])
+                        : '',
+                ];
+            }
+        }
         return [
             'id_animal' => trim((string) ($data['id_animal'] ?? '')),
             'id_veterinaire' => $idVeterinaire === null ? '' : (string) $idVeterinaire,
@@ -190,11 +215,13 @@ class ConsultationController
             'diagnostique' => trim((string) ($data['diagnostique'] ?? '')),
             'observations' => trim((string) ($data['observations'] ?? '')),
             'prix_consultation' => trim((string) ($data['prix_consultation'] ?? '')),
+            'prescriptions' => $prescriptions,
+            'prescriptions_invalides' => $prescriptionsInvalides,
         ];
     }
 
     /**
-     * @param array<string,string> $donnees
+     * @param array<string,mixed> $donnees
      * @return array<string,string>
      */
     private function valider(array $donnees, int $idUtilisateur): array
@@ -222,6 +249,19 @@ class ConsultationController
         $prix = filter_var($donnees['prix_consultation'], FILTER_VALIDATE_INT);
         if ($prix === false || $prix < 0) {
             $erreurs['prix_consultation'] = 'Le tarif doit être un nombre entier positif ou nul.';
+        }
+
+        if (($donnees['prescriptions_invalides'] ?? false) === true) {
+            $erreurs['prescriptions.general'] = 'Les données des prescriptions sont invalides. Vérifiez les médicaments et réessayez.';
+        }
+        foreach (($donnees['prescriptions'] ?? []) as $index => $prescription) {
+            if (
+                $prescription['medicament'] === ''
+                && ($prescription['posologie'] !== '' || $prescription['duree'] !== '')
+            ) {
+                $erreurs['prescriptions.' . $index . '.medicament'] =
+                    'Indiquez le nom du médicament pour compléter cette prescription.';
+            }
         }
         return $erreurs;
     }

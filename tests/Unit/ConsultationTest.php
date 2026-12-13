@@ -58,6 +58,10 @@ class ConsultationTest extends TestCase
             'diagnostique' => 'Infection digestive',
             'observations' => 'Repos',
             'prix_consultation' => '25000',
+            'prescriptions' => [
+                ['medicament' => 'Médicament A', 'posologie' => '1 comprimé par jour', 'duree' => '5 jours'],
+                ['medicament' => 'Médicament B', 'posologie' => '1 dose', 'duree' => '3 jours'],
+            ],
         ];
 
         $id = $modele->creer($donnees, 1);
@@ -71,23 +75,22 @@ class ConsultationTest extends TestCase
         self::assertNull($modele->trouver($idAutreVeterinaire, 1));
         self::assertSame($idAutreVeterinaire, $modele->trouver($idAutreVeterinaire, 2)?->id());
 
-        $this->db->insert('prescriptions', [
-            'id_consultation' => $id,
-            'medicament' => 'Médicament A',
-            'posologie' => '1 comprimé par jour',
-            'duree' => '5 jours',
-        ]);
         $consultation = $modele->trouver($id, 1);
         self::assertNotNull($consultation);
         self::assertSame('Jean Rabe', trim($consultation->prenom_veterinaire . ' ' . $consultation->nom_veterinaire));
         self::assertSame('Male', $consultation->sexe);
-        self::assertCount(1, $consultation->prescriptions);
-
+        self::assertCount(2, $consultation->prescriptions);
         $donnees['diagnostique'] = 'Contrôle';
+        $donnees['prescriptions'] = [
+            ['medicament' => 'Médicament C', 'posologie' => 'Après le repas', 'duree' => '7 jours'],
+        ];
         self::assertFalse($modele->modifier($id, $donnees, 2));
         self::assertSame('Infection digestive', $modele->trouver($id, 1)?->diagnostique);
         self::assertTrue($modele->modifier($id, $donnees, 1));
-        self::assertSame('Contrôle', $modele->trouver($id, 1)?->diagnostique);
+        $consultationModifiee = $modele->trouver($id, 1);
+        self::assertSame('Contrôle', $consultationModifiee?->diagnostique);
+        self::assertCount(1, $consultationModifiee?->prescriptions);
+        self::assertSame('Médicament C', $consultationModifiee?->prescriptions[0]['medicament']);
         self::assertNull($modele->trouver(0, 1));
     }
 }

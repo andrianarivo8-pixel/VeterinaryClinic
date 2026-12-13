@@ -187,7 +187,6 @@ $router->group('', function (Router $router) use ($config) {
             }, [$verifierPermission('consultations.gerer')]);
         }, [$verifierPermission('consultations.consulter')]);
 
-
     }, [AuthMiddleware::class]);
 }, [SecurityHeadersMiddleware::class]);
 

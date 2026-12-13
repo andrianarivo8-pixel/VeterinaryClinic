@@ -17,6 +17,21 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(button){button.disabled=true;button.dataset.original=button.innerHTML;button.innerHTML='Enregistrement…';}
   });
  });
+ document.querySelectorAll('[data-prescriptions-list]').forEach(list=>{
+  const form=list.closest('form');
+  const template=form?.querySelector('[data-prescription-template]');
+  const addButton=form?.querySelector('[data-prescription-add]');
+  let nextIndex=Number.parseInt(list.dataset.nextIndex || '0',10);
+  if(addButton&&template) addButton.addEventListener('click',()=>{
+   list.insertAdjacentHTML('beforeend',template.innerHTML.replace(/__INDEX__/g,String(nextIndex++)));
+  });
+  list.addEventListener('click',event=>{
+   const target=event.target;
+   if(target instanceof Element&&target.closest('[data-prescription-remove]')){
+    target.closest('.prescription-row')?.remove();
+   }
+  });
+ });
  const ownerSearch=document.querySelector('[data-owner-search]');
  const ownerSearchType=document.querySelector('[data-owner-search-type]');
  const ownerSearchButton=document.querySelector('[data-owner-search-button]');

@@ -6,6 +6,7 @@ namespace App\Model;
 
 use flight\database\SimplePdo;
 use PDO;
+use Throwable;
 
 /**
  * @property int $id_consultation
@@ -20,7 +21,7 @@ use PDO;
  * @property string|null $sexe
  * @property string $nom_veterinaire
  * @property string $prenom_veterinaire
- * @property array<int,array{medicament:string,posologie:string|null,duree:string|null}> $prescriptions
+ * @property array<int,array{id_prescription:int,medicament:string,posologie:string|null,duree:string|null}> $prescriptions
  */
 class Consultation
 {
@@ -128,12 +129,7 @@ class Consultation
             return null;
         }
 
-        $prescriptions = $this->db->prepare(
-            'SELECT medicament, posologie, duree FROM prescriptions
-             WHERE id_consultation = :id ORDER BY id_prescription'
-        );
-        $prescriptions->execute([':id' => $id]);
-        $ligne['prescriptions'] = $prescriptions->fetchAll(PDO::FETCH_ASSOC);
+        $ligne['prescriptions'] = (new Prescription($this->db))->tousPourConsultation($id);
         return new self($this->db, $ligne);
     }
 
@@ -189,14 +185,28 @@ class Consultation
             throw new \RuntimeException('Aucun profil vétérinaire n’est associé à cet utilisateur.');
         }
         $donnees['id_veterinaire'] = $idVeterinaire;
-        $requete = $this->db->prepare(
-            'INSERT INTO consultations
-                (id_animal, id_veterinaire, date_consultation, symptomes, diagnostique, observations, prix_consultation)
-             VALUES
-                (:id_animal, :id_veterinaire, :date_consultation, :symptomes, :diagnostique, :observations, :prix_consultation)'
-        );
-        $requete->execute($this->parametres($donnees));
-        return (int) $this->db->lastInsertId();
+        $this->db->beginTransaction();
+        try {
+            $requete = $this->db->prepare(
+                'INSERT INTO consultations
+                    (id_animal, id_veterinaire, date_consultation, symptomes, diagnostique, observations, prix_consultation)
+                 VALUES
+                    (:id_animal, :id_veterinaire, :date_consultation, :symptomes, :diagnostique, :observations, :prix_consultation)'
+            );
+            $requete->execute($this->parametres($donnees));
+            $idConsultation = (int) $this->db->lastInsertId();
+            (new Prescription($this->db))->remplacerPourConsultation(
+                $idConsultation,
+                $donnees['prescriptions'] ?? []
+            );
+            $this->db->commit();
+            return $idConsultation;
+        } catch (Throwable $exception) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $exception;
+        }
     }
 
     /** @param array<string,mixed> $donnees */
@@ -205,15 +215,22 @@ class Consultation
         if ($id <= 0 || $idUtilisateur <= 0) {
             return false;
         }
-        $idVeterinaire = $this->idVeterinairePourUtilisateur($idUtilisateur);
-        if ($idVeterinaire === null) {
-            return false;
-        }
-        $donnees['id_veterinaire'] = $idVeterinaire;
-        $parametres = $this->parametres($donnees);
-        $parametres[':id'] = $id;
-        $requete = $this->db->prepare(
-            'UPDATE consultations SET
+        $this->db->beginTransaction();
+        try {
+            if ($this->trouver($id, $idUtilisateur) === null) {
+                $this->db->rollBack();
+                return false;
+            }
+            $idVeterinaire = $this->idVeterinairePourUtilisateur($idUtilisateur);
+            if ($idVeterinaire === null) {
+                $this->db->rollBack();
+                return false;
+            }
+            $donnees['id_veterinaire'] = $idVeterinaire;
+            $parametres = $this->parametres($donnees);
+            $parametres[':id'] = $id;
+            $requete = $this->db->prepare(
+                'UPDATE consultations SET
                 id_animal = :id_animal,
                 id_veterinaire = :id_veterinaire,
                 date_consultation = :date_consultation,
@@ -227,9 +244,24 @@ class Consultation
                    WHERE v.id_veterinaire = consultations.id_veterinaire
                      AND v.id_utilisateur = :id_utilisateur
                )'
-        );
-        $parametres[':id_utilisateur'] = $idUtilisateur;
-        return $requete->execute($parametres) && $requete->rowCount() > 0;
+            );
+            $parametres[':id_utilisateur'] = $idUtilisateur;
+            if (!$requete->execute($parametres)) {
+                $this->db->rollBack();
+                return false;
+            }
+            (new Prescription($this->db))->remplacerPourConsultation(
+                $id,
+                $donnees['prescriptions'] ?? []
+            );
+            $this->db->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $exception;
+        }
     }
 
     private function requeteConsultations(): string

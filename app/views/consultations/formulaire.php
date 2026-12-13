@@ -61,6 +61,7 @@ ob_start();
                 <label for="observations">Observations</label>
                 <textarea id="observations" name="observations"><?= escapeHtml($consultation['observations'] ?? '') ?></textarea>
             </div>
+            <?php require __DIR__ . '/../prescriptions/formulaire.php'; ?>
         </div>
         <?php if (isset($erreurs['id_veterinaire'])): ?>
             <p class="form-error" role="alert"><?= escapeHtml($erreurs['id_veterinaire']) ?></p>
