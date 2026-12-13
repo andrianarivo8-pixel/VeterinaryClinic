@@ -1,3 +1,4 @@
+
 <?php
 
 /**
@@ -18,14 +19,21 @@ use App\Controller\ProfileController;
 use App\Controller\PostController;
 use App\Controller\ProprietaireController;
 use App\Controller\VeterinaireController;
+use App\Controller\ConsultationController;
+
 use App\Middleware\SecurityHeadersMiddleware;
-use App\Utils\DatabaseFactory;
-use flight\net\Router;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\RoleMiddleware;
 
+use App\Utils\DatabaseFactory;
+use flight\net\Router;
+
+// =====================================================
+// ROUTES PRINCIPALES
+// =====================================================
+
 $router->group('', function (Router $router) use ($config) {
-    // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
+    // Routes publiques
     if (DatabaseFactory::isEnabled($config)) {
         $router->get('/', [AuthController::class, 'accueil']);
         $router->get('/inscription', [AuthController::class, 'formulaireInscription']);
@@ -42,26 +50,46 @@ $router->group('', function (Router $router) use ($config) {
     } else {
         $router->get('/', [HomeController::class, 'index']);
     }
-    // Routes accessibles uniquement aux utilisateurs connectés
-    $router->group('', function (Router $router) {
 
+    // =================================================
+    // ROUTES ACCESSIBLES AUX UTILISATEURS CONNECTÉS
+    // =================================================
+
+    $router->group('', function (Router $router) {
+        // Vérification des permissions
         $verifierPermission = static function (string $permission): callable {
             return static function () use ($permission): void {
-                $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);
+                $middleware = \Flight::app()->make(RoleMiddleware::class);
                 $middleware->verifierPermission($permission);
             };
         };
 
+        // ---------------------------------------------
+        // DÉCONNEXION
+        // ---------------------------------------------
+
         $router->post('/deconnexion', [AuthController::class, 'deconnecter']);
+
+        // ---------------------------------------------
+        // PROFIL
+        // ---------------------------------------------
+
         $router->get('/profil', [ProfileController::class, 'afficher']);
         $router->get('/profil/modifier', [ProfileController::class, 'formulaireModification']);
         $router->post('/profil/modifier', [ProfileController::class, 'mettreAJour']);
         $router->get('/profil/mot-de-passe', [ProfileController::class, 'formulaireMotDePasse']);
         $router->post('/profil/mot-de-passe', [ProfileController::class, 'changerMotDePasse']);
 
+        // ---------------------------------------------
+        // ANIMAUX
+        // ---------------------------------------------
+
         $router->group('/animaux', function (Router $router) use ($verifierPermission) {
+            // Consultation
             $router->get('', [AnimalController::class, 'lister']);
             $router->get('/@id:[0-9]+', [AnimalController::class, 'afficher']);
+
+            // Gestion
             $router->group('', function (Router $router) {
                 $router->get('/nouveau', [AnimalController::class, 'formulaireCreation']);
                 $router->post('/enregistrer', [AnimalController::class, 'enregistrer']);
@@ -71,9 +99,16 @@ $router->group('', function (Router $router) use ($config) {
             }, [$verifierPermission('animaux.gerer')]);
         }, [$verifierPermission('animaux.consulter')]);
 
+        // ---------------------------------------------
+        // RENDEZ-VOUS
+        // ---------------------------------------------
+
         $router->group('/rendezvous', function (Router $router) use ($verifierPermission) {
+            // Consultation
             $router->get('', [AppointmentController::class, 'lister']);
             $router->get('/@id:[0-9]+', [AppointmentController::class, 'afficher']);
+
+            // Gestion
             $router->group('', function (Router $router) {
                 $router->get('/nouveau', [AppointmentController::class, 'formulaireCreation']);
                 $router->post('/enregistrer', [AppointmentController::class, 'enregistrer']);
@@ -82,6 +117,11 @@ $router->group('', function (Router $router) use ($config) {
                 $router->post('/@id:[0-9]+/annuler', [AppointmentController::class, 'annuler']);
             }, [$verifierPermission('rendezvous.gerer')]);
         }, [$verifierPermission('rendezvous.consulter')]);
+
+
+        // ---------------------------------------------
+        // VACCINATIONS
+        // ---------------------------------------------
 
         $router->group('/vaccinations', function (Router $router) {
             $router->get('', [VaccinationController::class, 'lister']);
@@ -92,6 +132,10 @@ $router->group('', function (Router $router) use ($config) {
             $router->post('/@id:[0-9]+/modifier', [VaccinationController::class, 'mettreAJour']);
         }, [$verifierPermission('vaccinations.gerer')]);
 
+        // ---------------------------------------------
+        // PRODUITS
+        // ---------------------------------------------
+
         $router->group('/produits', function (Router $router) {
             $router->get('', [ProductController::class, 'lister']);
             $router->get('/nouveau', [ProductController::class, 'formulaireCreation']);
@@ -101,35 +145,16 @@ $router->group('', function (Router $router) use ($config) {
             $router->post('/@id:[0-9]+/modifier', [ProductController::class, 'mettreAJour']);
         }, [$verifierPermission('produits.gerer')]);
 
-        $router->group('/proprietaires', function (Router $router) use ($verifierPermission) {
+        // ---------------------------------------------
+        // PROPRIÉTAIRES
+        // ---------------------------------------------
 
+        $router->group('/proprietaires', function (Router $router) use ($verifierPermission) {
+            // Consultation
             $router->get('', [ProprietaireController::class, 'lister']);
             $router->get('/@id:[0-9]+', [ProprietaireController::class, 'afficher']);
 
-            $router->get('/nouveau', [ProprietaireController::class, 'formulaireCreation']);
-            $router->post('/enregistrer', [ProprietaireController::class, 'enregistrer']);
-
-            $router->get('/@id:[0-9]+/modifier', [ProprietaireController::class, 'formulaireModification']);
-            $router->post('/@id:[0-9]+/modifier', [ProprietaireController::class, 'mettreAJour']);
-
-            $router->post('/@id:[0-9]+/archiver', [ProprietaireController::class, 'archiver']);
-
-        }, [
-            function () {
-                $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);
-                $middleware->verifier('UTILISATEUR');
-            }
-        ]);
-        $router->group('/veterinaires', function (Router $router) {
-
-            $router->get('', [VeterinaireController::class, 'lister']);
-            $router->get('/@id:[0-9]+', [VeterinaireController::class, 'afficher']);
-        }, [
-            function () {
-                $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);
-                $middleware->verifier('UTILISATEUR');
-            }
-        ]);
+            // Gestion
             $router->group('', function (Router $router) {
                 $router->get('/nouveau', [ProprietaireController::class, 'formulaireCreation']);
                 $router->post('/enregistrer', [ProprietaireController::class, 'enregistrer']);
@@ -138,15 +163,47 @@ $router->group('', function (Router $router) use ($config) {
                 $router->post('/@id:[0-9]+/archiver', [ProprietaireController::class, 'archiver']);
             }, [$verifierPermission('proprietaires.gerer')]);
         }, [$verifierPermission('proprietaires.consulter')]);
+
+        // ---------------------------------------------
+        // VÉTÉRINAIRES
+        // ---------------------------------------------
+
+        $router->group('/veterinaires', function (Router $router) {
+            $router->get('', [VeterinaireController::class, 'lister']);
+            $router->get('/@id:[0-9]+', [VeterinaireController::class, 'afficher']);
+        }, [$verifierPermission('veterinaires.consulter')]);
+
+        // ---------------------------------------------
+        // CONSULTATIONS
+        // ---------------------------------------------
+        $router->group('/consultations', function (Router $router) use ($verifierPermission) {
+            $router->get('', [ConsultationController::class, 'lister']);
+            $router->get('/@id:[0-9]+', [ConsultationController::class, 'afficher']);
+            $router->group('', function (Router $router) {
+                $router->get('/nouveau', [ConsultationController::class, 'formulaireCreation']);
+                $router->post('/enregistrer', [ConsultationController::class, 'enregistrer']);
+                $router->get('/@id:[0-9]+/modifier', [ConsultationController::class, 'formulaireModification']);
+                $router->post('/@id:[0-9]+/modifier', [ConsultationController::class, 'mettreAJour']);
+            }, [$verifierPermission('consultations.gerer')]);
+        }, [$verifierPermission('consultations.consulter')]);
+
+
     }, [AuthMiddleware::class]);
 }, [SecurityHeadersMiddleware::class]);
 
-//test
+
+// =====================================================
+// ROUTES DE TEST
+// =====================================================
+
 $router->get('/test-php', function () use ($app) {
+
     $app->phpView()->render('test/php', [
         'titre' => 'Test des vues PHP'
     ]);
+
 });
 
 $router->get('/test-creation', [ProprietaireController::class, 'testCreation']);
+
 $router->get('/test-modif', [ProprietaireController::class, 'testModification']);

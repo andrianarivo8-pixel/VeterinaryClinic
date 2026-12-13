@@ -13,18 +13,21 @@ class Authorization
 {
     /** @var array<string,array<int,string>> */
     private const PERMISSIONS = [
-        'proprietaires.consulter' => ['UTILISATEUR', 'VETERINAIRE', 'GESTIONNAIRE', 'ADMINISTRATEUR'],
-        'proprietaires.gerer' => ['UTILISATEUR', 'ADMINISTRATEUR'],
-        'animaux.consulter' => ['UTILISATEUR', 'VETERINAIRE', 'GESTIONNAIRE', 'ADMINISTRATEUR'],
-        'animaux.gerer' => ['UTILISATEUR', 'ADMINISTRATEUR'],
-        'rendezvous.consulter' => ['UTILISATEUR', 'VETERINAIRE', 'GESTIONNAIRE', 'ADMINISTRATEUR'],
-        'rendezvous.gerer' => ['UTILISATEUR', 'VETERINAIRE', 'ADMINISTRATEUR'],
-        'historique_medical.consulter' => ['VETERINAIRE', 'ADMINISTRATEUR'],
-        'vaccinations.consulter' => ['VETERINAIRE', 'ADMINISTRATEUR'],
-        'vaccinations.gerer' => ['VETERINAIRE', 'ADMINISTRATEUR'],
-        'produits.consulter' => ['GESTIONNAIRE', 'ADMINISTRATEUR'],
-        'produits.gerer' => ['GESTIONNAIRE', 'ADMINISTRATEUR'],
+        'proprietaires.consulter' => ['UTILISATEUR'],
+        'proprietaires.gerer' => ['UTILISATEUR'],
+        'animaux.consulter' => ['UTILISATEUR', 'VETERINAIRE'],
+        'animaux.gerer' => ['UTILISATEUR'],
+        'rendezvous.consulter' => ['UTILISATEUR', 'VETERINAIRE'],
+        'rendezvous.gerer' => ['UTILISATEUR', 'VETERINAIRE'],
+        'historique_medical.consulter' => ['UTILISATEUR', 'VETERINAIRE'],
+        'vaccinations.consulter' => ['VETERINAIRE'],
+        'vaccinations.gerer' => ['VETERINAIRE'],
+        'produits.consulter' => ['GESTIONNAIRE'],
+        'produits.gerer' => ['GESTIONNAIRE'],
         'utilisateurs.gerer' => ['ADMINISTRATEUR'],
+        'veterinaires.consulter' => ['UTILISATEUR', 'ADMINISTRATEUR'],
+        'consultations.consulter' => ['VETERINAIRE'],
+        'consultations.gerer' => ['VETERINAIRE']
     ];
     private SimplePdo $db;
     private Session $session;

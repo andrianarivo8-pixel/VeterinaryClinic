@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Utils\Config;
 use App\Utils\FlashMessages;
+use App\Utils\Authorization;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -61,9 +62,8 @@ class AuthController
     public function accueil(): void
     {
         $destination = $this->estConnecte()
-            ? $this->config->baseUrl() . 'proprietaires'
+            ? $this->destinationSelonRole()
             : $this->config->baseUrl() . 'connexion';
-
         $this->app->redirect($destination);
     }
 
@@ -169,7 +169,7 @@ class AuthController
         $this->session->set(self::SESSION_EXPIRES_AT, time() + $this->dureeSession());
         $this->session->delete(self::SESSION_LOGIN_ATTEMPTS);
 
-        $this->app->redirect($this->config->baseUrl() . 'proprietaires');
+        $this->app->redirect($this->destinationSelonRole());
     }
 
     public function deconnecter(): void
@@ -258,6 +258,20 @@ class AuthController
     private function dureeSession(): int
     {
         return max(300, (int) $this->config->get('session.lifetime', 1800));
+    }
+
+    private function destinationSelonRole(): string
+    {
+        $routesParRole = [
+            'ADMINISTRATEUR' => 'veterinaires',
+            'VETERINAIRE' => 'consultations',
+            'GESTIONNAIRE' => 'produits',
+            'UTILISATEUR' => 'proprietaires',
+        ];
+        $role = (new Authorization($this->db, $this->session))->rolePrincipal();
+        $route = $routesParRole[$role] ?? 'profil';
+
+        return $this->config->baseUrl() . $route;
     }
 
     private function connexionBloquee(): bool

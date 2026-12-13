@@ -21,7 +21,11 @@ class AuthorizationTest extends TestCase
         $db->exec('CREATE TABLE roles (id_role INTEGER PRIMARY KEY, nom TEXT)');
         $db->exec('CREATE TABLE utilisateur_role (id_utilisateur INTEGER, id_role INTEGER)');
         $db->insert('roles', ['id_role' => 1, 'nom' => 'VETERINAIRE']);
+        $db->insert('roles', ['id_role' => 2, 'nom' => 'ADMINISTRATEUR']);
+        $db->insert('roles', ['id_role' => 3, 'nom' => 'UTILISATEUR']);
         $db->insert('utilisateur_role', ['id_utilisateur' => 7, 'id_role' => 1]);
+        $db->insert('utilisateur_role', ['id_utilisateur' => 8, 'id_role' => 2]);
+        $db->insert('utilisateur_role', ['id_utilisateur' => 9, 'id_role' => 3]);
         $session = new Session(['test_mode' => true, 'auto_commit' => false]);
         $session->set('auth_user_id', 7);
 
@@ -30,5 +34,16 @@ class AuthorizationTest extends TestCase
         self::assertTrue($authorization->aRole('veterinaire'));
         self::assertFalse($authorization->aRole('GESTIONNAIRE'));
         self::assertSame('VETERINAIRE', $authorization->rolePrincipal());
+        self::assertTrue($authorization->aPermission('consultations.consulter'));
+        self::assertTrue($authorization->aPermission('consultations.gerer'));
+
+        $session->set('auth_user_id', 8);
+        $administrateur = new Authorization($db, $session);
+        self::assertFalse($administrateur->aPermission('consultations.consulter'));
+        self::assertFalse($administrateur->aPermission('consultations.gerer'));
+
+        $session->set('auth_user_id', 9);
+        $utilisateur = new Authorization($db, $session);
+        self::assertFalse($utilisateur->aPermission('consultations.consulter'));
     }
 }

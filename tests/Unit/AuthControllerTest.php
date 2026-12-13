@@ -32,6 +32,7 @@ class AuthControllerTest extends TestCase
         $this->db->exec('CREATE TABLE roles (id_role INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT UNIQUE NOT NULL)');
         $this->db->exec('CREATE TABLE utilisateur_role (id_utilisateur INTEGER NOT NULL, id_role INTEGER NOT NULL, PRIMARY KEY (id_utilisateur, id_role))');
         $this->db->insert('roles', ['id_role' => 1, 'nom' => 'UTILISATEUR']);
+        $this->db->insert('roles', ['id_role' => 2, 'nom' => 'VETERINAIRE']);
         $this->session = new Session(['test_mode' => true, 'auto_commit' => false]);
         $this->config = new Config(['app' => ['base_url' => '/'], 'session' => ['lifetime' => 1800, 'login_max_attempts' => 2]]);
     }
@@ -78,7 +79,18 @@ class AuthControllerTest extends TestCase
         $app = $this->appWithData([]);
         $app->expects($this->once())->method('redirect')->with('/connexion');
 
-        (new AuthController($app, $this->db, $this->session, $this->config))->accueil();
+        (new AuthController($app, $this->db, $this->session, $this->config, new FlashMessages($this->session)))->accueil();
+    }
+
+    public function testAccueilRedirigeUnVeterinaireVersLesConsultations(): void
+    {
+        $this->db->insert('utilisateur_role', ['id_utilisateur' => 7, 'id_role' => 2]);
+        $this->session->set('auth_user_id', 7);
+        $this->session->set('auth_expires_at', time() + 1800);
+        $app = $this->appWithData([]);
+        $app->expects($this->once())->method('redirect')->with('/consultations');
+
+        (new AuthController($app, $this->db, $this->session, $this->config, new FlashMessages($this->session)))->accueil();
     }
 
     public function testConnexionRegeneratesSessionAndExpire(): void
@@ -87,6 +99,7 @@ class AuthControllerTest extends TestCase
             'nom' => 'Rabe', 'prenom' => 'Marie', 'mail' => 'marie@example.mg',
             'mdp' => password_hash('motdepasse', PASSWORD_DEFAULT),
         ]);
+        $this->db->insert('utilisateur_role', ['id_utilisateur' => 1, 'id_role' => 1]);
         $app = $this->appWithData([]);
         $controller = new AuthController($app, $this->db, $this->session, $this->config, new FlashMessages($this->session));
         $token = $controller->csrfToken();
@@ -98,6 +111,25 @@ class AuthControllerTest extends TestCase
         self::assertTrue($controller->estConnecte());
         $this->session->set('auth_expires_at', time() - 1);
         self::assertFalse($controller->estConnecte());
+    }
+
+    public function testConnexionRedirigeUnVeterinaireVersLesConsultations(): void
+    {
+        $this->db->insert('utilisateurs', [
+            'nom' => 'Rabe', 'prenom' => 'Jean', 'mail' => 'jean@example.mg',
+            'mdp' => password_hash('motdepasse', PASSWORD_DEFAULT),
+        ]);
+        $this->db->insert('utilisateur_role', ['id_utilisateur' => 1, 'id_role' => 2]);
+        $app = $this->appWithData([]);
+        $controller = new AuthController($app, $this->db, $this->session, $this->config, new FlashMessages($this->session));
+        $this->setRequestData($app, [
+            'mail' => 'jean@example.mg',
+            'mdp' => 'motdepasse',
+            'csrf_token' => $controller->csrfToken(),
+        ]);
+        $app->expects($this->once())->method('redirect')->with('/consultations');
+
+        $controller->connecter();
     }
 
     public function testDeuxEchecsBloqueLaTroisiemeTentative(): void

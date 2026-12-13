@@ -14,6 +14,8 @@ $peutConsulterAnimaux = $autorisationDisponible && $autorisation->aPermission('a
 $peutConsulterRendezvous = $autorisationDisponible && $autorisation->aPermission('rendezvous.consulter');
 $peutConsulterVaccinations = $autorisationDisponible && $autorisation->aPermission('vaccinations.consulter');
 $peutConsulterProduits = $autorisationDisponible && $autorisation->aPermission('produits.consulter');
+$peutConsulterVeterinaires = $autorisationDisponible && $autorisation->aPermission('veterinaires.consulter');
+$peutConsulterConsultations = $autorisationDisponible && $autorisation->aPermission('consultations.consulter');
 $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
 ?>
 <!DOCTYPE html>
@@ -77,12 +79,10 @@ $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
                 <?php if ($peutConsulterRendezvous): ?><a href="<?= escapeHtml($baseUrl) ?>rendezvous">
                     <span class="nav-icon" aria-hidden="true">▦</span>
                     Rendez-vous
-                </a>
-                <a href="<?= escapeHtml($baseUrl) ?>veterinaires">
+                </a><?php endif; ?>
+                <?php if ($peutConsulterVeterinaires): ?><a href="<?= escapeHtml($baseUrl) ?>veterinaires">
                     <span class="nav-icon" aria-hidden="true">💉</span>
                     Vétérinaires
-                </a>
-
                 </a><?php endif; ?>
                 <?php if ($peutConsulterVaccinations): ?><a href="<?= escapeHtml($baseUrl) ?>vaccinations">
                     <span class="nav-icon" aria-hidden="true">✚</span>
@@ -91,6 +91,10 @@ $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
                 <?php if ($peutConsulterProduits): ?><a href="<?= escapeHtml($baseUrl) ?>produits">
                     <span class="nav-icon" aria-hidden="true">▤</span>
                     Produits
+                </a><?php endif; ?>
+                <?php if ($peutConsulterConsultations): ?><a href="<?= escapeHtml($baseUrl) ?>consultations">
+                    <span class="nav-icon" aria-hidden="true">🩺</span>
+                    Consultations
                 </a><?php endif; ?>
             </nav>
             <div class="nav-label">Compte</div>
