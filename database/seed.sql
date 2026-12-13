@@ -19,16 +19,16 @@ INSERT INTO roles (id_role, nom) VALUES
 -- =========================================
 
 INSERT INTO utilisateurs
-(id_utilisateur, nom, prenom, mail, mdp)
+(id_utilisateur, nom, prenom, mail, mdp, telephone)
 VALUES
 (1, 'Rakoto', 'Jean', 'jean.veto@clinique.mg',
- '$2y$12$oszclIz148VtHi/4asOO9g79G5cCXBUmbaUwrYmDxjmQlC6mXFK'),
+ '$2y$12$oszclIz148VtHi/4asOO9g79G5cCXBUmbaUwrYmDxjmQlC6mXFK', '0340000001'),
 (2, 'Rabe', 'Marie', 'marie.employe@clinique.mg',
- '$2y$12$jJq4qVYBi1Ez92zczD.HlOrvM1QlWJZA6ShvSvfD1YK.jWCtq2nSG'),
+ '$2y$12$jJq4qVYBi1Ez92zczD.HlOrvM1QlWJZA6ShvSvfD1YK.jWCtq2nSG', '0340000002'),
 (3, 'Andria', 'Paul', 'paul.gestion@clinique.mg',
- '$2y$12$x2Qea5Q6yPAJi8yA/EEniOW12QIno9dvex.hU3JCidhgeBP1K4XpS'),
+ '$2y$12$x2Qea5Q6yPAJi8yA/EEniOW12QIno9dvex.hU3JCidhgeBP1K4XpS', '0340000003'),
 (4, 'Rasoanaivo', 'Luc', 'luc.admin@clinique.mg',
- '$2y$12$vLwMwcnNLY2Z/q.PsLiVHOODsDixx1zvKa2KG.78IM75bN90NPNES');
+ '$2y$12$vLwMwcnNLY2Z/q.PsLiVHOODsDixx1zvKa2KG.78IM75bN90NPNES', '0340000004');
 
 
 -- =========================================
@@ -218,13 +218,13 @@ VALUES
 -- =========================================
 
 INSERT INTO produits
-(id_produit, nom, description, prix_unitaire)
+(id_produit, nom, description, prix_unitaire, stock)
 VALUES
-(1, 'Croquettes chien', 'Sac de croquettes pour chien', 45000),
-(2, 'Croquettes chat', 'Sac de croquettes pour chat', 35000),
-(3, 'Shampoing vétérinaire', 'Shampoing pour animaux', 20000),
-(4, 'Collier antiparasitaire', 'Collier contre les parasites', 25000),
-(5, 'Jouet pour animaux', 'Jouet pour chien et chat', 10000);
+(1, 'Croquettes chien', 'Sac de croquettes pour chien', 45000, 12),
+(2, 'Croquettes chat', 'Sac de croquettes pour chat', 35000, 8),
+(3, 'Shampoing vétérinaire', 'Shampoing pour animaux', 20000, 3),
+(4, 'Collier antiparasitaire', 'Collier contre les parasites', 25000, 0),
+(5, 'Jouet pour animaux', 'Jouet pour chien et chat', 10000, 15);
 
 
 -- =========================================

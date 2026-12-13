@@ -15,6 +15,7 @@
  */
 
 use App\Utils\Config;
+use App\Utils\Authorization;
 use App\Utils\DatabaseFactory;
 use Dice\Dice;
 use flight\database\SimplePdo;
@@ -119,6 +120,7 @@ if (PHP_SAPI === 'cli') {
     $sessionOptions['start_session'] = false;
 }
 $session = new Session($sessionOptions);
+$authorization = $db instanceof SimplePdo ? new Authorization($db, $session) : null;
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)
@@ -134,6 +136,7 @@ $substitutions = [
 
 if ($db instanceof SimplePdo) {
     $substitutions[SimplePdo::class] = $db;
+    $substitutions[Authorization::class] = $authorization;
 }
 
 $container = $container->addRule('*', [
@@ -145,6 +148,7 @@ $container = $container->addRule(Config::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
+    $container = $container->addRule(Authorization::class, ['shared' => true]);
 }
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {
@@ -163,6 +167,7 @@ $variables = [
     'base_url' => $config->baseUrl(),
     'app_env' => $config->env(),
     'csp_nonce' => $nonce,
+    'autorisation' => $authorization,
 ];
 
 // Variables pour les vues Flight

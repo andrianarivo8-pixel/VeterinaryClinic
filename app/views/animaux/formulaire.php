@@ -62,7 +62,7 @@ ob_start();
             <div class="field field-full">
                 <div class="field-label-row">
                     <label for="recherche-proprietaire">Propriétaire(s) *</label>
-                    <span class="selection-count" data-owner-count>0 sélectionné</span>
+                    <span class="selection-meta"><span class="selection-count" data-owner-count>0 sélectionné</span><span class="owner-visible-count" data-owner-visible></span></span>
                 </div>
                 <div class="owner-search-row">
                     <select class="owner-search-type" aria-label="Critère de recherche" data-owner-search-type>

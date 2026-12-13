@@ -16,6 +16,7 @@ declare(strict_types=1);
  */
 
 $title = 'Propriétaires — Docteur Pet';
+$peutGerer = isset($autorisation) && $autorisation instanceof \App\Utils\Authorization && $autorisation->aPermission('proprietaires.gerer');
 ob_start();
 ?>
 <div class="welcome-row">
@@ -27,7 +28,7 @@ ob_start();
             <?php if ((int) $total > 0): ?> · Page <?= (int) $page ?> / <?= (int) $total_pages ?><?php endif; ?>
         </p>
     </div>
-    <a class="btn" href="<?= escapeHtml($base_url) ?>proprietaires/nouveau">＋ Ajouter un propriétaire</a>
+    <?php if ($peutGerer): ?><a class="btn" href="<?= escapeHtml($base_url) ?>proprietaires/nouveau">＋ Ajouter un propriétaire</a><?php endif; ?>
 </div>
 <section class="card">
     <div class="toolbar">
@@ -61,8 +62,7 @@ ob_start();
                 <?php endforeach; ?>
                 <th scope="col">Adresse</th>
                 <th scope="col">Détails</th>
-                <th>Action</th>
-                <th>Archivage</th>
+                <?php if ($peutGerer): ?><th>Action</th><th>Archivage</th><?php endif; ?>
             </tr></thead>
             <tbody>
             <?php foreach ($proprietaires as $proprietaire): ?>
@@ -73,13 +73,13 @@ ob_start();
                     <td><?= escapeHtml($proprietaire->mail ?: '—') ?></td>
                     <td><?= escapeHtml($proprietaire->adresse ?: '—') ?></td>
                     <td><a class="text-link" href="<?= escapeHtml($base_url) ?>proprietaires/<?= (int) $proprietaire->id_proprietaire ?><?= $query_retour !== '' ? '?' . escapeHtml($query_retour) : '' ?>">Consulter</a></td>
-                    <td><a class="text-link" href="<?= escapeHtml($base_url) ?>proprietaires/<?= (int) $proprietaire->id_proprietaire ?>/modifier">Modifier</a></td>
+                    <?php if ($peutGerer): ?><td><a class="text-link" href="<?= escapeHtml($base_url) ?>proprietaires/<?= (int) $proprietaire->id_proprietaire ?>/modifier">Modifier</a></td>
                     <td><form action="<?= escapeHtml($base_url) ?>proprietaires/<?= (int) $proprietaire->id_proprietaire ?>/archiver"
                         method="POST"
                         class="form-archiver">
 
                         <button class="btn btn-danger btn-sm" type="submit">Archiver</button>
-                    </form></td>
+                    </form></td><?php endif; ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>

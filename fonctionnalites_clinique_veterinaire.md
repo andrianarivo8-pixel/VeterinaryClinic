@@ -53,7 +53,22 @@ Fonctionnalités :
 - Gestionnaire : consulte les statistiques et gère les produits.
 - Administrateur : gère les comptes et les rôles.
 
-Les rôles précis restent à décider par le binôme. Il faut éviter d'en créer inutilement.
+Répartition retenue pour l'application :
+
+| Permission | Utilisateur | Vétérinaire | Gestionnaire | Administrateur |
+| --- | --- | --- | --- | --- |
+| Consulter propriétaires, animaux et rendez-vous | Oui | Oui | Oui | Oui |
+| Gérer propriétaires et animaux | Oui | Non | Non | Oui |
+| Gérer les rendez-vous | Oui | Oui | Non | Oui |
+| Consulter l'historique médical | Non | Oui | Non | Oui |
+| Gérer consultations, prescriptions et vaccinations | Non | Oui | Non | Non |
+| Consulter et gérer les produits et le stock | Non | Non | Oui | Oui |
+| Gérer les comptes et les rôles | Non | Non | Non | Oui |
+
+Les permissions de lecture et d'écriture sont séparées. Le menu masque les modules
+non accessibles, mais chaque route vérifie également la permission côté serveur.
+L'administrateur dispose d'un accès global de supervision, sans modification des
+données médicales par défaut.
 
 **Données potentiellement concernées :** `users`, `roles`.
 

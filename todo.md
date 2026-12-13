@@ -298,26 +298,26 @@ Pour chaque module, reprendre la même organisation que pour les propriétaires 
 
 ### Vaccinations — 3929
 
-- [ ] Modèle `Vaccination` et recherche des rappels à venir.
-- [ ] Contrôleur et vues `liste`, `detail`, `formulaire`.
-- [ ] Vérifier l'animal, le vaccin et le vétérinaire avant insertion.
-- [ ] Afficher la date de rappel et l'historique depuis la fiche de l'animal.
-- [ ] Tests des dates et des droits.
+- [X] Modèle `Vaccination` et recherche des rappels à venir.
+- [X] Contrôleur et vues `liste`, `detail`, `formulaire`.
+- [X] Vérifier l'animal, le vaccin et le vétérinaire avant insertion.
+- [X] Afficher la date de rappel et l'historique depuis la fiche de l'animal.
+- [X] Tests des dates et des droits ; module réservé au rôle `VETERINAIRE` côté serveur.
 
 ### Produits et ventes — 3929 puis 4190
 
-- [ ] 3929 : modèle, contrôleur et vues `Product` : liste, détail, création, modification, prix et stock faible.
-- [ ] 3929 : appliquer les droits de lecture/écriture selon la décision du binôme.
+- [X] 3929 : modèle, contrôleur et vues `Product` : liste, détail, création, modification, prix et stock faible.
+- [X] 3929 : appliquer les droits de lecture/écriture ; module réservé au rôle `GESTIONNAIRE` côté serveur.
 - [ ] 4190 : modèle, contrôleur et vues `Sale` avec plusieurs lignes et quantités.
 - [ ] 4190 : copier le prix unitaire au moment de la vente et recalculer le total côté serveur.
 - [ ] Ensemble : empêcher une suppression incohérente d'un produit référencé dans une vente.
 
 ### Profil et paramètres — 3929
 
-- [ ] `ProfileController` et vues `show`, `edit`, `change_password`.
-- [ ] Modifier nom, prénom, e-mail et téléphone sans accepter de champ rôle.
-- [ ] Changer le mot de passe uniquement après vérification de l'ancien.
-- [ ] Régénérer la session après changement sensible et tester les sessions expirées.
+- [X] `ProfileController` et vues `show`, `edit`, `change_password`.
+- [X] Modifier nom, prénom, e-mail et téléphone sans accepter de champ rôle.
+- [X] Changer le mot de passe uniquement après vérification de l'ancien.
+- [X] Régénérer la session après changement sensible et tester les sessions expirées.
 
 ### Tableau de bord — 4190
 

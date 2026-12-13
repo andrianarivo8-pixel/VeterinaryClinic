@@ -9,7 +9,8 @@ CREATE TABLE utilisateurs (
     nom TEXT NOT NULL,
     prenom TEXT NOT NULL,
     mail TEXT NOT NULL UNIQUE,
-    mdp TEXT NOT NULL
+    mdp TEXT NOT NULL,
+    telephone TEXT
 );
 
 CREATE TABLE roles (
@@ -215,8 +216,8 @@ CREATE TABLE produits (
     id_produit INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
     description TEXT,
-    prix_unitaire INTEGER NOT NULL
-        CHECK (prix_unitaire >= 0)
+    prix_unitaire INTEGER NOT NULL CHECK (prix_unitaire >= 0),
+    stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)
 );
 
 CREATE TABLE ventes (
