@@ -27,6 +27,11 @@ class ProfileControllerTest extends TestCase
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
         $this->db->exec('CREATE TABLE utilisateurs (id_utilisateur INTEGER PRIMARY KEY, nom TEXT, prenom TEXT, mail TEXT UNIQUE, mdp TEXT, telephone TEXT)');
+        $this->db->exec('CREATE TABLE historique (
+            id_historique INTEGER PRIMARY KEY AUTOINCREMENT, id_utilisateur INTEGER,
+            action TEXT NOT NULL, table_concernee TEXT NOT NULL, id_element INTEGER,
+            description TEXT, date_action TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )');
         $this->db->insert('utilisateurs', [
             'id_utilisateur' => 1, 'nom' => 'Rakoto', 'prenom' => 'Jean', 'mail' => 'jean@example.mg',
             'mdp' => password_hash('ancienpass', PASSWORD_DEFAULT), 'telephone' => '0340000000',

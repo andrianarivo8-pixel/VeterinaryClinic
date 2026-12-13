@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\Config;
+use App\Utils\ActionJournal;
 use App\Utils\FlashMessages;
 use App\Utils\Authorization;
 use flight\database\SimplePdo;
@@ -19,6 +20,8 @@ use PDOException;
  */
 class AuthController
 {
+    private ActionJournal $journal;
+
     private const SESSION_USER_ID = 'auth_user_id';
     private const SESSION_USER = 'auth_user';
     private const SESSION_EXPIRES_AT = 'auth_expires_at';
@@ -52,6 +55,7 @@ class AuthController
         $this->session = $session;
         $this->config = $config;
         $this->flashMessages = $flashMessages;
+        $this->journal = new ActionJournal($db, $session);
     }
 
     public function formulaireInscription(): void
@@ -103,6 +107,13 @@ class AuthController
             $this->db->runQuery(
                 'INSERT INTO utilisateur_role (id_utilisateur, id_role) VALUES (?, ?)',
                 [$idUtilisateur, (int) ($roleData['id_role'] ?? 0)]
+            );
+            $this->journal->enregistrer(
+                'INSCRIPTION',
+                'utilisateurs',
+                $idUtilisateur,
+                'Compte utilisateur créé.',
+                $idUtilisateur
             );
             $this->db->commit();
         } catch (PDOException $exception) {
@@ -168,12 +179,27 @@ class AuthController
         ]);
         $this->session->set(self::SESSION_EXPIRES_AT, time() + $this->dureeSession());
         $this->session->delete(self::SESSION_LOGIN_ATTEMPTS);
+        $this->journal->enregistrer(
+            'CONNEXION',
+            'utilisateurs',
+            (int) $utilisateurData['id_utilisateur'],
+            'Connexion réussie.'
+        );
 
         $this->app->redirect($this->destinationSelonRole());
     }
 
     public function deconnecter(): void
     {
+        $idUtilisateur = $this->session->get(self::SESSION_USER_ID);
+        if (is_int($idUtilisateur) || is_numeric($idUtilisateur)) {
+            $this->journal->enregistrer(
+                'DECONNEXION',
+                'utilisateurs',
+                (int) $idUtilisateur,
+                'Déconnexion.'
+            );
+        }
         $this->session->clear()->regenerate(true);
         $this->app->redirect($this->config->baseUrl() . 'connexion');
     }

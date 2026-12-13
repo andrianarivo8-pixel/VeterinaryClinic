@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Appointment;
+use App\Utils\ActionJournal;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\Session;
 use flight\util\Collection;
 use Throwable;
 
@@ -15,11 +17,13 @@ class AppointmentController
     private const PAR_PAGE = 10;
     private Engine $app;
     private SimplePdo $db;
+    private ActionJournal $journal;
 
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
+        $this->journal = new ActionJournal($db, $session);
     }
 
     public function lister(): void
@@ -96,6 +100,7 @@ class AppointmentController
             $this->rendreFormulaire('Nouveau rendez-vous', $donnees, ['general' => 'Impossible d’enregistrer ce rendez-vous.']);
             return;
         }
+        $this->journal->enregistrer('CREATION', 'rendezvous', $id, 'Rendez-vous créé.');
         $this->app->redirect('/rendezvous/' . $id);
     }
 
@@ -115,17 +120,23 @@ class AppointmentController
             $this->rendreFormulaire('Modifier le rendez-vous', $donnees, $erreurs);
             return;
         }
-        $modele->modifier($idRendezvous, $donnees);
+        if (!$modele->modifier($idRendezvous, $donnees)) {
+            $this->rendreFormulaire('Modifier le rendez-vous', $donnees, ['general' => 'Impossible de modifier ce rendez-vous.']);
+            return;
+        }
+        $this->journal->enregistrer('MODIFICATION', 'rendezvous', $idRendezvous, 'Rendez-vous modifié.');
         $this->app->redirect('/rendezvous/' . $idRendezvous);
     }
 
     /** @param string|int $id */
     public function annuler($id): void
     {
-        if (!(new Appointment($this->db))->annuler((int) $id)) {
+        $idRendezvous = (int) $id;
+        if (!(new Appointment($this->db))->annuler($idRendezvous)) {
             $this->app->notFound();
             return;
         }
+        $this->journal->enregistrer('ANNULATION', 'rendezvous', $idRendezvous, 'Rendez-vous annulé.');
         $this->app->redirect('/rendezvous');
     }
 

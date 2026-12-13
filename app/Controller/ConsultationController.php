@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Consultation;
+use App\Utils\ActionJournal;
 use App\Utils\FlashMessages;
 use flight\database\SimplePdo;
 use flight\Engine;
@@ -14,6 +15,7 @@ use flight\util\Collection;
 class ConsultationController
 {
     private const PAR_PAGE = 10;
+    private ActionJournal $journal;
 
     public function __construct(
         private Engine $app,
@@ -21,6 +23,7 @@ class ConsultationController
         private FlashMessages $flashMessages,
         private Session $session
     ) {
+        $this->journal = new ActionJournal($db, $session);
     }
 
     public function lister(): void
@@ -115,6 +118,7 @@ class ConsultationController
         }
 
         $id = (new Consultation($this->db))->creer($donnees, $idUtilisateur);
+        $this->journal->enregistrer('CREATION', 'consultations', $id, 'Consultation créée avec ses prescriptions.');
         $this->flashMessages->success('Consultation enregistrée avec succès.');
         $this->app->redirect('/consultations/' . $id);
     }
@@ -138,7 +142,11 @@ class ConsultationController
             return;
         }
 
-        $modele->modifier($idConsultation, $donnees, $idUtilisateur);
+        if (!$modele->modifier($idConsultation, $donnees, $idUtilisateur)) {
+            $this->app->notFound();
+            return;
+        }
+        $this->journal->enregistrer('MODIFICATION', 'consultations', $idConsultation, 'Consultation et prescriptions modifiées.');
         $this->flashMessages->success('Consultation modifiée avec succès.');
         $this->app->redirect('/consultations/' . $idConsultation);
     }

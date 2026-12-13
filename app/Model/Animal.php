@@ -247,6 +247,19 @@ class Animal
         return $statement->rowCount() > 0;
     }
 
+    public function restaurer(int $id): bool
+    {
+        if ($id <= 0) {
+            return false;
+        }
+        $statement = $this->db->prepare(
+            'UPDATE animaux SET archive = 0
+             WHERE id_animal = :id AND archive = 1'
+        );
+        $statement->execute([':id' => $id]);
+        return $statement->rowCount() > 0;
+    }
+
     public function ajouterProprietaire(int $idAnimal, int $idProprietaire): bool
     {
         if ($idAnimal <= 0 || $idProprietaire <= 0) {

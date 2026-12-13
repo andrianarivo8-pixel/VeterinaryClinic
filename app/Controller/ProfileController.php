@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\Config;
+use App\Utils\ActionJournal;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -13,6 +14,7 @@ use Throwable;
 
 class ProfileController
 {
+    private ActionJournal $journal;
     private Engine $app;
     private SimplePdo $db;
     private Session $session;
@@ -24,6 +26,7 @@ class ProfileController
         $this->db = $db;
         $this->session = $session;
         $this->config = $config;
+        $this->journal = new ActionJournal($db, $session);
     }
 
     public function afficher(): void
@@ -82,6 +85,7 @@ class ProfileController
             ':nom' => $donnees['nom'], ':prenom' => $donnees['prenom'], ':mail' => strtolower($donnees['mail']),
             ':telephone' => $donnees['telephone'] !== '' ? $donnees['telephone'] : null, ':id' => (int) $utilisateur['id_utilisateur'],
         ]);
+        $this->journal->enregistrer('MODIFICATION', 'utilisateurs', (int) $utilisateur['id_utilisateur'], 'Profil modifié.');
         $this->actualiserSession($donnees);
         $this->app->redirect('/profil');
     }
@@ -125,6 +129,7 @@ class ProfileController
         try {
             $statement = $this->db->prepare('UPDATE utilisateurs SET mdp=:mdp WHERE id_utilisateur=:id');
             $statement->execute([':mdp' => password_hash($donnees['nouveau_mdp'], PASSWORD_DEFAULT), ':id' => (int) $utilisateur['id_utilisateur']]);
+            $this->journal->enregistrer('CHANGEMENT_MOT_DE_PASSE', 'utilisateurs', (int) $utilisateur['id_utilisateur'], 'Mot de passe modifié.');
             $this->session->regenerate(true);
             $this->session->set('auth_user_id', (int) $utilisateur['id_utilisateur']);
             $this->session->set('auth_user', ['nom' => $utilisateur['nom'], 'prenom' => $utilisateur['prenom'], 'mail' => $utilisateur['mail']]);

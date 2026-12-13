@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Vaccination;
+use App\Utils\ActionJournal;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\Session;
 use Throwable;
 
 class VaccinationController
@@ -14,11 +16,13 @@ class VaccinationController
     private const PAR_PAGE = 10;
     private Engine $app;
     private SimplePdo $db;
+    private ActionJournal $journal;
 
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
+        $this->journal = new ActionJournal($db, $session);
     }
 
     public function lister(): void
@@ -86,6 +90,7 @@ class VaccinationController
             $this->rendreFormulaire('Nouvelle vaccination', $donnees, ['general' => 'Impossible d’enregistrer la vaccination.']);
             return;
         }
+        $this->journal->enregistrer('CREATION', 'vaccinations', $id, 'Vaccination créée.');
         $this->app->redirect('/vaccinations/' . $id);
     }
 
@@ -105,7 +110,11 @@ class VaccinationController
             $this->rendreFormulaire('Modifier la vaccination', $donnees, $erreurs);
             return;
         }
-        $modele->modifier($idVaccination, $donnees);
+        if (!$modele->modifier($idVaccination, $donnees)) {
+            $this->rendreFormulaire('Modifier la vaccination', $donnees, ['general' => 'Impossible de modifier cette vaccination.']);
+            return;
+        }
+        $this->journal->enregistrer('MODIFICATION', 'vaccinations', $idVaccination, 'Vaccination modifiée.');
         $this->app->redirect('/vaccinations/' . $idVaccination);
     }
 

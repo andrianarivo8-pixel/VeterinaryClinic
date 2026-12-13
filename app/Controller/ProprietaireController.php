@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Proprietaire;
+use App\Utils\ActionJournal;
 use App\Utils\FlashMessages;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\Session;
 use flight\util\Collection;
 
 class ProprietaireController
@@ -21,12 +23,14 @@ class ProprietaireController
     private $db;
 
     private FlashMessages $flashMessages;
+    private ActionJournal $journal;
 
-    public function __construct(Engine $app, SimplePdo $db, FlashMessages $flashMessages)
+    public function __construct(Engine $app, SimplePdo $db, FlashMessages $flashMessages, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
         $this->flashMessages = $flashMessages;
+        $this->journal = new ActionJournal($db, $session);
     }
 
     public function testCreation(): void
@@ -42,6 +46,7 @@ class ProprietaireController
         $proprietaire = new Proprietaire($this->db);
 
         $id = $proprietaire->creer($donnees);
+        $this->journal->enregistrer('CREATION', 'proprietaires', $id, 'Propriétaire créé.');
 
         echo "Propriétaire créé avec succès ! ID : " . $id;
     }
@@ -59,6 +64,9 @@ class ProprietaireController
         $proprietaire = new Proprietaire($this->db);
 
         $resultat = $proprietaire->modifier(4, $donnees);
+        if ($resultat) {
+            $this->journal->enregistrer('MODIFICATION', 'proprietaires', 4, 'Propriétaire modifié.');
+        }
 
         echo $resultat
             ? "Modification réussie !"
@@ -122,7 +130,8 @@ class ProprietaireController
             return;
         }
         $proprietaire = new Proprietaire($this->db);
-        $proprietaire->creer($donnees);
+        $id = $proprietaire->creer($donnees);
+        $this->journal->enregistrer('CREATION', 'proprietaires', $id, 'Propriétaire créé.');
 
         $this->flashMessages->success('Propriétaire ajouté avec succès !');
         $this->app->redirect('/proprietaires');
@@ -191,8 +200,18 @@ class ProprietaireController
             return;
         }
 
+        $idProprietaire = (int) $id;
         $proprietaire = new Proprietaire($this->db);
-        $proprietaire->modifier($id, $donnees);
+        if ($proprietaire->trouver($idProprietaire) === null) {
+            $this->app->notFound();
+            return;
+        }
+        if (!$proprietaire->modifier($idProprietaire, $donnees)) {
+            $this->flashMessages->error('Impossible de modifier le propriétaire.');
+            $this->app->redirect('/proprietaires');
+            return;
+        }
+        $this->journal->enregistrer('MODIFICATION', 'proprietaires', $idProprietaire, 'Propriétaire modifié.');
 
         $this->flashMessages->success('Propriétaire modifié avec succès !');
 
@@ -289,7 +308,11 @@ class ProprietaireController
         }
 
         $proprietaire = new Proprietaire($this->db);
-        $proprietaire->archiver($id);
+        if (!$proprietaire->archiver($id)) {
+            $this->app->notFound();
+            return;
+        }
+        $this->journal->enregistrer('ARCHIVAGE', 'proprietaires', $id, 'Propriétaire archivé.');
 
         $this->app->redirect('/proprietaires');
     }

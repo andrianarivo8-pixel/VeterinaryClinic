@@ -31,6 +31,11 @@ class AuthControllerTest extends TestCase
         $this->db->exec('CREATE TABLE utilisateurs (id_utilisateur INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL, prenom TEXT NOT NULL, mail TEXT UNIQUE NOT NULL, mdp TEXT NOT NULL)');
         $this->db->exec('CREATE TABLE roles (id_role INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT UNIQUE NOT NULL)');
         $this->db->exec('CREATE TABLE utilisateur_role (id_utilisateur INTEGER NOT NULL, id_role INTEGER NOT NULL, PRIMARY KEY (id_utilisateur, id_role))');
+        $this->db->exec('CREATE TABLE historique (
+            id_historique INTEGER PRIMARY KEY AUTOINCREMENT, id_utilisateur INTEGER,
+            action TEXT NOT NULL, table_concernee TEXT NOT NULL, id_element INTEGER,
+            description TEXT, date_action TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )');
         $this->db->insert('roles', ['id_role' => 1, 'nom' => 'UTILISATEUR']);
         $this->db->insert('roles', ['id_role' => 2, 'nom' => 'VETERINAIRE']);
         $this->session = new Session(['test_mode' => true, 'auto_commit' => false]);

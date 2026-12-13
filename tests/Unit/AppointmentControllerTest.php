@@ -7,6 +7,7 @@ namespace Tests\Unit;
 use App\Controller\AppointmentController;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\Session;
 use flight\net\Request;
 use flight\util\Collection;
 use PDO;
@@ -44,6 +45,6 @@ class AppointmentControllerTest extends TestCase
             static fn (array $data): bool => isset($data['erreurs']['id_animal'])
         ));
 
-        (new AppointmentController($app, $this->db))->enregistrer();
+        (new AppointmentController($app, $this->db, new Session(['test_mode' => true, 'auto_commit' => false])))->enregistrer();
     }
 }

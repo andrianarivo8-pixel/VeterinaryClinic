@@ -7,6 +7,7 @@ namespace Tests\Unit;
 use App\Controller\AnimalController;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\Session;
 use flight\net\Request;
 use flight\util\Collection;
 use PDO;
@@ -40,7 +41,7 @@ class AnimalControllerTest extends TestCase
         $app->method('request')->willReturn($request);
         $app->expects($this->once())->method('render')->with('animaux/liste', $this->isType('array'));
 
-        (new AnimalController($app, $this->db))->lister();
+        (new AnimalController($app, $this->db, new Session(['test_mode' => true, 'auto_commit' => false])))->lister();
     }
 
     public function testLaCreationSansProprietaireRendLesErreurs(): void
@@ -53,6 +54,6 @@ class AnimalControllerTest extends TestCase
             static fn (array $data): bool => isset($data['erreurs']['proprietaires'])
         ));
 
-        (new AnimalController($app, $this->db))->enregistrer();
+        (new AnimalController($app, $this->db, new Session(['test_mode' => true, 'auto_commit' => false])))->enregistrer();
     }
 }

@@ -7,6 +7,7 @@ namespace Tests\Unit;
 use App\Controller\ProductController;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\Session;
 use flight\net\Request;
 use flight\util\Collection;
 use PDO;
@@ -29,6 +30,6 @@ class ProductControllerTest extends TestCase
             static fn (array $data): bool => isset($data['erreurs']['prix_unitaire'])
         ));
 
-        (new ProductController($app, $db))->enregistrer();
+        (new ProductController($app, $db, new Session(['test_mode' => true, 'auto_commit' => false])))->enregistrer();
     }
 }

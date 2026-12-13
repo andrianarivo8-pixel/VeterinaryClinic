@@ -89,9 +89,23 @@ class Proprietaire
 
         $requete = $this->db->prepare($sql);
 
-        return $requete->execute([
+        $requete->execute([
             ':id' => $id
         ]);
+        return $requete->rowCount() > 0;
+    }
+
+    public function restaurer(int $id): bool
+    {
+        if ($id <= 0) {
+            return false;
+        }
+        $requete = $this->db->prepare(
+            'UPDATE proprietaires SET archive = 0
+             WHERE id_proprietaire = :id AND archive = 1'
+        );
+        $requete->execute([':id' => $id]);
+        return $requete->rowCount() > 0;
     }
 
     // LISTE AVEC RECHERCHE, TRI ET PAGINATION

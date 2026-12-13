@@ -5,21 +5,26 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Vente;
+use App\Utils\ActionJournal;
 use App\Utils\FlashMessages;
 use DomainException;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\Session;
 use Throwable;
 
 class VenteController
 {
     private const PAR_PAGE = 10;
+    private ActionJournal $journal;
 
     public function __construct(
         private Engine $app,
         private SimplePdo $db,
-        private FlashMessages $flashMessages
+        private FlashMessages $flashMessages,
+        Session $session
     ) {
+        $this->journal = new ActionJournal($db, $session);
     }
 
     public function lister(): void
@@ -115,6 +120,7 @@ class VenteController
             return;
         }
 
+        $this->journal->enregistrer('CREATION', 'ventes', $id, 'Vente créée.');
         $this->flashMessages->success('Vente enregistrée avec succès.');
         $this->app->redirect('/ventes/' . $id);
     }
@@ -154,6 +160,7 @@ class VenteController
             return;
         }
 
+        $this->journal->enregistrer('MODIFICATION', 'ventes', $idVente, 'Vente modifiée.');
         $this->flashMessages->success('Vente modifiée avec succès.');
         $this->app->redirect('/ventes/' . $idVente);
     }

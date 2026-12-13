@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Animal;
+use App\Utils\ActionJournal;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\Session;
 use flight\util\Collection;
 use Throwable;
 
@@ -16,11 +18,13 @@ class AnimalController
 
     private Engine $app;
     private SimplePdo $db;
+    private ActionJournal $journal;
 
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
+        $this->journal = new ActionJournal($db, $session);
     }
 
     public function lister(): void
@@ -107,11 +111,12 @@ class AnimalController
             return;
         }
         try {
-            (new Animal($this->db))->creer($donnees, $ids);
+            $idAnimal = (new Animal($this->db))->creer($donnees, $ids);
         } catch (Throwable $exception) {
             $this->rendreFormulaire('Nouvel animal', $donnees, $ids, ['general' => 'Impossible d’enregistrer cet animal.']);
             return;
         }
+        $this->journal->enregistrer('CREATION', 'animaux', $idAnimal, 'Animal créé.');
         $this->app->redirect('/animaux');
     }
 
@@ -133,21 +138,27 @@ class AnimalController
             return;
         }
         try {
-            $modele->modifier($idAnimal, $donnees, $ids);
+            if (!$modele->modifier($idAnimal, $donnees, $ids)) {
+                $this->rendreFormulaire('Modifier un animal', $donnees, $ids, ['general' => 'Impossible de modifier cet animal.']);
+                return;
+            }
         } catch (Throwable $exception) {
             $this->rendreFormulaire('Modifier un animal', $donnees, $ids, ['general' => 'Impossible de modifier cet animal.']);
             return;
         }
+        $this->journal->enregistrer('MODIFICATION', 'animaux', $idAnimal, 'Animal modifié.');
         $this->app->redirect('/animaux/' . $idAnimal);
     }
 
     /** @param string|int $id */
     public function archiver($id): void
     {
-        if (!(new Animal($this->db))->archiver((int) $id)) {
+        $idAnimal = (int) $id;
+        if (!(new Animal($this->db))->archiver($idAnimal)) {
             $this->app->notFound();
             return;
         }
+        $this->journal->enregistrer('ARCHIVAGE', 'animaux', $idAnimal, 'Animal archivé.');
         $this->app->redirect('/animaux');
     }
 

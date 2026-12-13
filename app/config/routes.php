@@ -22,6 +22,7 @@ use App\Controller\VeterinaireController;
 use App\Controller\ConsultationController;
 use App\Controller\VenteController;
 use App\Controller\DashboardController;
+use App\Controller\TrashController;
 
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -89,6 +90,17 @@ $router->group('', function (Router $router) use ($config) {
         $router->group('/dashboard', function (Router $router) {
             $router->get('', [DashboardController::class, 'afficher']);
         }, [$verifierPermission('tableau_bord.consulter')]);
+
+        // ---------------------------------------------
+        // JOURNAL ET CORBEILLE — ADMINISTRATEUR
+        // ---------------------------------------------
+
+        $router->group('', function (Router $router) {
+            $router->get('/journal', [TrashController::class, 'journal']);
+            $router->get('/corbeille', [TrashController::class, 'corbeille']);
+            $router->post('/corbeille/proprietaires/@id:[0-9]+/restaurer', [TrashController::class, 'restaurerProprietaire']);
+            $router->post('/corbeille/animaux/@id:[0-9]+/restaurer', [TrashController::class, 'restaurerAnimal']);
+        }, [$verifierPermission('journal.consulter')]);
 
         // ---------------------------------------------
         // ANIMAUX

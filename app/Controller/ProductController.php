@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Product;
+use App\Utils\ActionJournal;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\Session;
 use Throwable;
 
 class ProductController
@@ -14,11 +16,13 @@ class ProductController
     private const PAR_PAGE = 10;
     private Engine $app;
     private SimplePdo $db;
+    private ActionJournal $journal;
 
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
+        $this->journal = new ActionJournal($db, $session);
     }
 
     public function lister(): void
@@ -86,6 +90,7 @@ class ProductController
             $this->rendreFormulaire('Nouveau produit', $donnees, ['general' => 'Impossible d’enregistrer le produit.']);
             return;
         }
+        $this->journal->enregistrer('CREATION', 'produits', $id, 'Produit créé.');
         $this->app->redirect('/produits/' . $id);
     }
 
@@ -105,7 +110,11 @@ class ProductController
             $this->rendreFormulaire('Modifier le produit', $donnees, $erreurs);
             return;
         }
-        $modele->modifier($idProduit, $donnees);
+        if (!$modele->modifier($idProduit, $donnees)) {
+            $this->rendreFormulaire('Modifier le produit', $donnees, ['general' => 'Impossible de modifier ce produit.']);
+            return;
+        }
+        $this->journal->enregistrer('MODIFICATION', 'produits', $idProduit, 'Produit modifié.');
         $this->app->redirect('/produits/' . $idProduit);
     }
 

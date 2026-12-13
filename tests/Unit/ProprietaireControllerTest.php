@@ -51,7 +51,12 @@ class ProprietaireControllerTest extends TestCase
             })
         );
 
-        (new ProprietaireController($app, $this->db, $flashMessages))->lister();
+        (new ProprietaireController(
+            $app,
+            $this->db,
+            $flashMessages,
+            new Session(['test_mode' => true, 'auto_commit' => false])
+        ))->lister();
         self::assertSame([], $flashMessages->consume());
     }
 
@@ -64,6 +69,11 @@ class ProprietaireControllerTest extends TestCase
         $app->expects($this->once())->method('render')->with('proprietaires/detail', $this->isType('array'));
 
         $flashMessages = new FlashMessages(new Session(['test_mode' => true, 'auto_commit' => false]));
-        (new ProprietaireController($app, $this->db, $flashMessages))->afficher(1);
+        (new ProprietaireController(
+            $app,
+            $this->db,
+            $flashMessages,
+            new Session(['test_mode' => true, 'auto_commit' => false])
+        ))->afficher(1);
     }
 }

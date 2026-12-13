@@ -11,6 +11,8 @@ $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
 $autorisationDisponible = isset($autorisation) && $autorisation instanceof \App\Utils\Authorization;
 $activeMenu = isset($active_menu) ? (string) $active_menu : '';
 $peutConsulterDashboard = $autorisationDisponible && $autorisation->aPermission('tableau_bord.consulter');
+$peutConsulterJournal = $autorisationDisponible && $autorisation->aPermission('journal.consulter');
+$peutConsulterCorbeille = $autorisationDisponible && $autorisation->aPermission('corbeille.consulter');
 $peutConsulterProprietaires = $autorisationDisponible && $autorisation->aPermission('proprietaires.consulter');
 $peutConsulterAnimaux = $autorisationDisponible && $autorisation->aPermission('animaux.consulter');
 $peutConsulterRendezvous = $autorisationDisponible && $autorisation->aPermission('rendezvous.consulter');
@@ -106,6 +108,14 @@ $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
                 <?php if ($peutConsulterConsultations): ?><a href="<?= escapeHtml($baseUrl) ?>consultations">
                     <span class="nav-icon" aria-hidden="true">🩺</span>
                     Consultations
+                </a><?php endif; ?>
+                <?php if ($peutConsulterJournal): ?><a href="<?= escapeHtml($baseUrl) ?>journal">
+                    <span class="nav-icon" aria-hidden="true">▤</span>
+                    Journal des actions
+                </a><?php endif; ?>
+                <?php if ($peutConsulterCorbeille): ?><a href="<?= escapeHtml($baseUrl) ?>corbeille">
+                    <span class="nav-icon" aria-hidden="true">▣</span>
+                    Corbeille
                 </a><?php endif; ?>
             </nav>
             <div class="nav-label">Compte</div>
