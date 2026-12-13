@@ -54,6 +54,19 @@
 .check-option:has(input:checked){background:var(--mint);border-color:#b9d8ca}
 .owner-no-result{padding:18px;text-align:center;color:var(--muted);font-size:10px;background:#f8faf9;border:1px dashed #cfdbd4;border-radius:7px}
 .owner-list{display:flex;gap:8px;flex-wrap:wrap}
+.flash-container{position:fixed;top:18px;right:18px;z-index:20;width:min(420px,calc(100vw - 36px))}
+.flash-container .alert{box-shadow:var(--shadow);border:1px solid var(--line);font-size:12px}
+.consultation-disclosure summary{cursor:pointer;list-style:none}
+.consultation-disclosure summary::-webkit-details-marker{display:none}
+.consultation-details{min-width:280px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#f8faf9;color:var(--ink);white-space:normal}
+.consultation-details dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.consultation-details dt{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.consultation-details dd{margin:4px 0 0;font-size:11px;line-height:1.5}
+.prescription-details{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:11px}
+.prescription-details p{margin:6px 0 0;color:var(--muted)}
+.prescription-details ul{margin:6px 0 0;padding-left:18px}
+.prescription-details li{padding:3px 0}
+@media(max-width:420px){.consultation-details dl{grid-template-columns:1fr}}
 .muted{color:var(--muted);font-size:11px}
 ul.posts{list-style:none;padding:0;margin:0}
 ul.posts li{padding:12px 0;border-bottom:1px solid var(--line)}

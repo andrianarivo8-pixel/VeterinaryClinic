@@ -14,6 +14,7 @@ use App\Controller\AnimalController;
 use App\Controller\AppointmentController;
 use App\Controller\PostController;
 use App\Controller\ProprietaireController;
+use App\Controller\VeterinaireController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -86,6 +87,16 @@ $router->group('', function (Router $router) use ($config) {
 
             $router->post('/@id:[0-9]+/archiver', [ProprietaireController::class, 'archiver']);
 
+        }, [
+            function () {
+                $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);
+                $middleware->verifier('UTILISATEUR');
+            }
+        ]);
+        $router->group('/veterinaires', function (Router $router) {
+
+            $router->get('', [VeterinaireController::class, 'lister']);
+            $router->get('/@id:[0-9]+', [VeterinaireController::class, 'afficher']);
         }, [
             function () {
                 $middleware = \Flight::app()->make(\App\Middleware\RoleMiddleware::class);

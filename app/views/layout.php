@@ -18,6 +18,33 @@ $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
     <link rel="stylesheet" href="<?= escapeHtml($baseUrl) ?>css/style.css">
 </head>
 <body>
+<?php if ($flashMessages !== []): ?>
+    <div class="flash-container" aria-live="polite">
+        <?php foreach ($flashMessages as $message): ?>
+            <?php
+            if (
+                !is_array($message)
+                || !isset($message['type'], $message['message'])
+                || !is_string($message['type'])
+                || !is_string($message['message'])
+            ) {
+                continue;
+            }
+            $alertClass = [
+                'success' => 'alert-success',
+                'error' => 'alert-error',
+                'info' => 'alert-info',
+            ][$message['type']] ?? null;
+            if ($alertClass === null) {
+                continue;
+            }
+            ?>
+            <div class="alert <?= escapeHtml($alertClass) ?>" role="status">
+                <?= escapeHtml($message['message']) ?>
+            </div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
 <?php if ($isAuthPage): ?>
     <?= $content ?>
 <?php else: ?>
@@ -44,6 +71,11 @@ $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
                     <span class="nav-icon" aria-hidden="true">▦</span>
                     Rendez-vous
                 </a>
+                <a class="active" href="<?= escapeHtml($baseUrl) ?>veterinaires" aria-current="page">
+                    <span class="nav-icon" aria-hidden="true">💉</span>
+                    Vétérinaires
+                </a>
+
             </nav>
             <div class="nav-label">Compte</div>
             <nav class="side-nav" aria-label="Compte">
@@ -84,24 +116,6 @@ $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
                 </div>
             </header>
             <main class="content">
-                <?php foreach ($flashMessages as $message): ?>
-                    <?php
-                    if (!is_array($message) || !isset($message['type'], $message['message'])) {
-                        continue;
-                    }
-                    $alertClass = [
-                        'success' => 'alert-success',
-                        'error' => 'alert-error',
-                        'info' => 'alert-info',
-                    ][$message['type']] ?? null;
-                    if ($alertClass === null) {
-                        continue;
-                    }
-                    ?>
-                    <div class="alert <?= escapeHtml($alertClass) ?>" role="status">
-                        <?= escapeHtml($message['message']) ?>
-                    </div>
-                <?php endforeach; ?>
                 <?= $content ?>
             </main>
         </section>

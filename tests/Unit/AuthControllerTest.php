@@ -6,6 +6,7 @@ namespace Tests\Unit;
 
 use App\Controller\AuthController;
 use App\Utils\Config;
+use App\Utils\FlashMessages;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -41,15 +42,27 @@ class AuthControllerTest extends TestCase
             'nom' => 'Rabe', 'prenom' => 'Marie', 'mail' => 'marie@example.mg',
             'mdp' => 'motdepasse', 'confirmation' => 'motdepasse', 'csrf_token' => '',
         ]);
-        $controller = new AuthController($app, $this->db, $this->session, $this->config);
+        $flashMessages = new FlashMessages($this->session);
+        $controller = new AuthController($app, $this->db, $this->session, $this->config, $flashMessages);
         $token = $controller->csrfToken();
         $this->setRequestData($app, [
             'nom' => 'Rabe', 'prenom' => 'Marie', 'mail' => 'marie@example.mg',
             'mdp' => 'motdepasse', 'confirmation' => 'motdepasse', 'csrf_token' => $token,
         ]);
         $app->expects($this->once())->method('redirect')->with('/connexion');
+        $app->expects($this->once())->method('render')->with(
+            'auth/connexion',
+            $this->callback(static function (array $data): bool {
+                self::assertSame(
+                    [['type' => 'success', 'message' => 'Votre compte a été créé avec succès. Vous pouvez vous connecter.']],
+                    $data['flash_messages']
+                );
+                return true;
+            })
+        );
 
         $controller->inscrire();
+        $controller->formulaireConnexion();
 
         $user = $this->db->fetchRow('SELECT * FROM utilisateurs WHERE mail = ?', ['marie@example.mg']);
         self::assertNotNull($user);
@@ -75,7 +88,7 @@ class AuthControllerTest extends TestCase
             'mdp' => password_hash('motdepasse', PASSWORD_DEFAULT),
         ]);
         $app = $this->appWithData([]);
-        $controller = new AuthController($app, $this->db, $this->session, $this->config);
+        $controller = new AuthController($app, $this->db, $this->session, $this->config, new FlashMessages($this->session));
         $token = $controller->csrfToken();
         $this->setRequestData($app, ['mail' => 'marie@example.mg', 'mdp' => 'motdepasse', 'csrf_token' => $token]);
         $app->expects($this->once())->method('redirect')->with('/proprietaires');
@@ -90,7 +103,7 @@ class AuthControllerTest extends TestCase
     public function testDeuxEchecsBloqueLaTroisiemeTentative(): void
     {
         $app = $this->appWithData([]);
-        $controller = new AuthController($app, $this->db, $this->session, $this->config);
+        $controller = new AuthController($app, $this->db, $this->session, $this->config, new FlashMessages($this->session));
         $token = $controller->csrfToken();
         $this->setRequestData($app, ['mail' => 'inconnu@example.mg', 'mdp' => 'incorrect', 'csrf_token' => $token]);
         $app->expects($this->exactly(3))->method('render')->with('auth/connexion', $this->isType('array'));

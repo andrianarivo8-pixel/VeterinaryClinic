@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Utils\Config;
+use App\Utils\FlashMessages;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -35,12 +36,21 @@ class AuthController
     /** @var Config */
     private $config;
 
-    public function __construct(Engine $app, SimplePdo $db, Session $session, Config $config)
-    {
+    /** @var FlashMessages */
+    private $flashMessages;
+
+    public function __construct(
+        Engine $app,
+        SimplePdo $db,
+        Session $session,
+        Config $config,
+        FlashMessages $flashMessages
+    ) {
         $this->app = $app;
         $this->db = $db;
         $this->session = $session;
         $this->config = $config;
+        $this->flashMessages = $flashMessages;
     }
 
     public function formulaireInscription(): void
@@ -108,6 +118,7 @@ class AuthController
             return;
         }
 
+        $this->flashMessages->success('Votre compte a été créé avec succès. Vous pouvez vous connecter.');
         $this->app->redirect($this->config->baseUrl() . 'connexion');
     }
 
@@ -289,6 +300,7 @@ class AuthController
             'auth_page' => true,
             'erreurs' => $erreurs,
             'donnees' => $donnees,
+            'flash_messages' => $this->flashMessages->consume(),
             'csrf_token' => $this->csrfToken(),
             'fil_ariane' => [['libelle' => 'Accueil', 'url' => ''], ['libelle' => $titre]],
         ]);
