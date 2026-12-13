@@ -14,6 +14,7 @@ $peutConsulterAnimaux = $autorisationDisponible && $autorisation->aPermission('a
 $peutConsulterRendezvous = $autorisationDisponible && $autorisation->aPermission('rendezvous.consulter');
 $peutConsulterVaccinations = $autorisationDisponible && $autorisation->aPermission('vaccinations.consulter');
 $peutConsulterProduits = $autorisationDisponible && $autorisation->aPermission('produits.consulter');
+$peutConsulterVentes = $autorisationDisponible && $autorisation->aPermission('ventes.consulter');
 $peutConsulterVeterinaires = $autorisationDisponible && $autorisation->aPermission('veterinaires.consulter');
 $peutConsulterConsultations = $autorisationDisponible && $autorisation->aPermission('consultations.consulter');
 $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
@@ -91,6 +92,10 @@ $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
                 <?php if ($peutConsulterProduits): ?><a href="<?= escapeHtml($baseUrl) ?>produits">
                     <span class="nav-icon" aria-hidden="true">▤</span>
                     Produits
+                </a><?php endif; ?>
+                <?php if ($peutConsulterVentes): ?><a href="<?= escapeHtml($baseUrl) ?>ventes">
+                    <span class="nav-icon" aria-hidden="true">▣</span>
+                    Ventes
                 </a><?php endif; ?>
                 <?php if ($peutConsulterConsultations): ?><a href="<?= escapeHtml($baseUrl) ?>consultations">
                     <span class="nav-icon" aria-hidden="true">🩺</span>

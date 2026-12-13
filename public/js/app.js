@@ -32,6 +32,37 @@ document.addEventListener('DOMContentLoaded',()=>{
    }
   });
  });
+ document.querySelectorAll('[data-sale-lines]').forEach(list=>{
+  const form=list.closest('form');
+  const template=form?.querySelector('[data-sale-template]');
+  const addButton=form?.querySelector('[data-sale-add]');
+  let nextIndex=Number.parseInt(list.dataset.nextIndex || '0',10);
+  const updateRow=row=>{
+   const select=row.querySelector('[data-sale-product]');
+   const option=select?.selectedOptions[0];
+   const stock=row.querySelector('[data-sale-stock]');
+   const price=row.querySelector('[data-sale-price]');
+   if(stock) stock.textContent=option?.dataset.stock ? option.dataset.stock : 'Sélectionnez un produit';
+   if(price) price.textContent=option?.dataset.price ? Number(option.dataset.price).toLocaleString('fr-FR')+' Ar' : '—';
+  };
+  list.querySelectorAll('[data-sale-row]').forEach(row=>{
+   row.querySelector('[data-sale-product]')?.addEventListener('change',()=>updateRow(row));
+   updateRow(row);
+  });
+  if(addButton&&template) addButton.addEventListener('click',()=>{
+   list.insertAdjacentHTML('beforeend',template.innerHTML.replace(/__INDEX__/g,String(nextIndex++)));
+   const row=list.lastElementChild;
+   row?.querySelector('[data-sale-product]')?.addEventListener('change',()=>updateRow(row));
+   if(row) updateRow(row);
+  });
+  list.addEventListener('click',event=>{
+   const target=event.target;
+   if(target instanceof Element&&target.closest('[data-sale-remove]')){
+    const rows=list.querySelectorAll('[data-sale-row]');
+    if(rows.length>1) target.closest('[data-sale-row]')?.remove();
+   }
+  });
+ });
  const ownerSearch=document.querySelector('[data-owner-search]');
  const ownerSearchType=document.querySelector('[data-owner-search-type]');
  const ownerSearchButton=document.querySelector('[data-owner-search-button]');

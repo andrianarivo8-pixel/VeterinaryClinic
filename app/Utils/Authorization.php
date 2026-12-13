@@ -24,6 +24,8 @@ class Authorization
         'vaccinations.gerer' => ['VETERINAIRE'],
         'produits.consulter' => ['GESTIONNAIRE'],
         'produits.gerer' => ['GESTIONNAIRE'],
+        'ventes.consulter' => ['UTILISATEUR', 'GESTIONNAIRE'],
+        'ventes.gerer' => ['UTILISATEUR', 'GESTIONNAIRE'],
         'utilisateurs.gerer' => ['ADMINISTRATEUR'],
         'veterinaires.consulter' => ['UTILISATEUR', 'ADMINISTRATEUR'],
         'consultations.consulter' => ['VETERINAIRE'],

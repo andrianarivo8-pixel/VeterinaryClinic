@@ -23,9 +23,11 @@ class AuthorizationTest extends TestCase
         $db->insert('roles', ['id_role' => 1, 'nom' => 'VETERINAIRE']);
         $db->insert('roles', ['id_role' => 2, 'nom' => 'ADMINISTRATEUR']);
         $db->insert('roles', ['id_role' => 3, 'nom' => 'UTILISATEUR']);
+        $db->insert('roles', ['id_role' => 4, 'nom' => 'GESTIONNAIRE']);
         $db->insert('utilisateur_role', ['id_utilisateur' => 7, 'id_role' => 1]);
         $db->insert('utilisateur_role', ['id_utilisateur' => 8, 'id_role' => 2]);
         $db->insert('utilisateur_role', ['id_utilisateur' => 9, 'id_role' => 3]);
+        $db->insert('utilisateur_role', ['id_utilisateur' => 10, 'id_role' => 4]);
         $session = new Session(['test_mode' => true, 'auto_commit' => false]);
         $session->set('auth_user_id', 7);
 
@@ -45,5 +47,13 @@ class AuthorizationTest extends TestCase
         $session->set('auth_user_id', 9);
         $utilisateur = new Authorization($db, $session);
         self::assertFalse($utilisateur->aPermission('consultations.consulter'));
+        self::assertTrue($utilisateur->aPermission('ventes.consulter'));
+        self::assertTrue($utilisateur->aPermission('ventes.gerer'));
+
+        $session->set('auth_user_id', 10);
+        $gestionnaire = new Authorization($db, $session);
+        self::assertTrue($gestionnaire->aPermission('ventes.consulter'));
+        self::assertTrue($gestionnaire->aPermission('ventes.gerer'));
+        self::assertFalse($gestionnaire->aPermission('consultations.consulter'));
     }
 }

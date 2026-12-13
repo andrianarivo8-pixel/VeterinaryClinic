@@ -20,6 +20,7 @@ use App\Controller\PostController;
 use App\Controller\ProprietaireController;
 use App\Controller\VeterinaireController;
 use App\Controller\ConsultationController;
+use App\Controller\VenteController;
 
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -144,6 +145,19 @@ $router->group('', function (Router $router) use ($config) {
             $router->get('/@id:[0-9]+/modifier', [ProductController::class, 'formulaireModification']);
             $router->post('/@id:[0-9]+/modifier', [ProductController::class, 'mettreAJour']);
         }, [$verifierPermission('produits.gerer')]);
+
+        // ---------------------------------------------
+        // VENTES
+        // ---------------------------------------------
+
+        $router->group('/ventes', function (Router $router) {
+            $router->get('', [VenteController::class, 'lister']);
+            $router->get('/nouveau', [VenteController::class, 'formulaireCreation']);
+            $router->post('/enregistrer', [VenteController::class, 'enregistrer']);
+            $router->get('/@id:[0-9]+', [VenteController::class, 'afficher']);
+            $router->get('/@id:[0-9]+/modifier', [VenteController::class, 'formulaireModification']);
+            $router->post('/@id:[0-9]+/modifier', [VenteController::class, 'mettreAJour']);
+        }, [$verifierPermission('ventes.consulter')]);
 
         // ---------------------------------------------
         // PROPRIÉTAIRES
