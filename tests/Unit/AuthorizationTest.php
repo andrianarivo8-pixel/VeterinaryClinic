@@ -43,6 +43,7 @@ class AuthorizationTest extends TestCase
         $administrateur = new Authorization($db, $session);
         self::assertFalse($administrateur->aPermission('consultations.consulter'));
         self::assertFalse($administrateur->aPermission('consultations.gerer'));
+        self::assertFalse($administrateur->aPermission('tableau_bord.consulter'));
 
         $session->set('auth_user_id', 9);
         $utilisateur = new Authorization($db, $session);
@@ -55,5 +56,12 @@ class AuthorizationTest extends TestCase
         self::assertTrue($gestionnaire->aPermission('ventes.consulter'));
         self::assertTrue($gestionnaire->aPermission('ventes.gerer'));
         self::assertFalse($gestionnaire->aPermission('consultations.consulter'));
+        self::assertTrue($gestionnaire->aPermission('tableau_bord.consulter'));
+        self::assertTrue($gestionnaire->aPermission('proprietaires.consulter'));
+        self::assertTrue($gestionnaire->aPermission('animaux.consulter'));
+        self::assertTrue($gestionnaire->aPermission('rendezvous.consulter'));
+        self::assertFalse($gestionnaire->aPermission('proprietaires.gerer'));
+        self::assertFalse($gestionnaire->aPermission('animaux.gerer'));
+        self::assertFalse($gestionnaire->aPermission('rendezvous.gerer'));
     }
 }

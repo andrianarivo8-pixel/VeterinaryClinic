@@ -21,6 +21,7 @@ use App\Controller\ProprietaireController;
 use App\Controller\VeterinaireController;
 use App\Controller\ConsultationController;
 use App\Controller\VenteController;
+use App\Controller\DashboardController;
 
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -80,6 +81,14 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/profil/modifier', [ProfileController::class, 'mettreAJour']);
         $router->get('/profil/mot-de-passe', [ProfileController::class, 'formulaireMotDePasse']);
         $router->post('/profil/mot-de-passe', [ProfileController::class, 'changerMotDePasse']);
+
+        // ---------------------------------------------
+        // TABLEAU DE BORD GESTIONNAIRE
+        // ---------------------------------------------
+
+        $router->group('/dashboard', function (Router $router) {
+            $router->get('', [DashboardController::class, 'afficher']);
+        }, [$verifierPermission('tableau_bord.consulter')]);
 
         // ---------------------------------------------
         // ANIMAUX

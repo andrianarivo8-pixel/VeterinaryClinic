@@ -13,11 +13,12 @@ class Authorization
 {
     /** @var array<string,array<int,string>> */
     private const PERMISSIONS = [
-        'proprietaires.consulter' => ['UTILISATEUR'],
+        'tableau_bord.consulter' => ['GESTIONNAIRE'],
+        'proprietaires.consulter' => ['UTILISATEUR', 'GESTIONNAIRE'],
         'proprietaires.gerer' => ['UTILISATEUR'],
-        'animaux.consulter' => ['UTILISATEUR', 'VETERINAIRE'],
+        'animaux.consulter' => ['UTILISATEUR', 'VETERINAIRE', 'GESTIONNAIRE'],
         'animaux.gerer' => ['UTILISATEUR'],
-        'rendezvous.consulter' => ['UTILISATEUR', 'VETERINAIRE'],
+        'rendezvous.consulter' => ['UTILISATEUR', 'VETERINAIRE', 'GESTIONNAIRE'],
         'rendezvous.gerer' => ['UTILISATEUR', 'VETERINAIRE'],
         'historique_medical.consulter' => ['UTILISATEUR', 'VETERINAIRE'],
         'vaccinations.consulter' => ['VETERINAIRE'],

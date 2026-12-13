@@ -9,6 +9,8 @@ $flashMessages = isset($flash_messages) && is_array($flash_messages) ? $flash_me
 $isAuthPage = isset($is_auth_page) && $is_auth_page === true;
 $nonce = isset($csp_nonce) ? (string) $csp_nonce : '';
 $autorisationDisponible = isset($autorisation) && $autorisation instanceof \App\Utils\Authorization;
+$activeMenu = isset($active_menu) ? (string) $active_menu : '';
+$peutConsulterDashboard = $autorisationDisponible && $autorisation->aPermission('tableau_bord.consulter');
 $peutConsulterProprietaires = $autorisationDisponible && $autorisation->aPermission('proprietaires.consulter');
 $peutConsulterAnimaux = $autorisationDisponible && $autorisation->aPermission('animaux.consulter');
 $peutConsulterRendezvous = $autorisationDisponible && $autorisation->aPermission('rendezvous.consulter');
@@ -69,7 +71,11 @@ $rolePrincipal = $autorisationDisponible ? $autorisation->rolePrincipal() : '';
             </a>
             <div class="nav-label">Espace de travail</div>
             <nav class="side-nav" aria-label="Espace utilisateur">
-                <?php if ($peutConsulterProprietaires): ?><a class="active" href="<?= escapeHtml($baseUrl) ?>proprietaires" aria-current="page">
+                <?php if ($peutConsulterDashboard): ?><a class="<?= $activeMenu === 'dashboard' ? 'active' : '' ?>" href="<?= escapeHtml($baseUrl) ?>dashboard" <?= $activeMenu === 'dashboard' ? 'aria-current="page"' : '' ?>>
+                    <span class="nav-icon" aria-hidden="true">⌂</span>
+                    Tableau de bord
+                </a><?php endif; ?>
+                <?php if ($peutConsulterProprietaires): ?><a class="<?= $activeMenu === 'dashboard' ? '' : 'active' ?>" href="<?= escapeHtml($baseUrl) ?>proprietaires" <?= $activeMenu !== 'dashboard' ? 'aria-current="page"' : '' ?>>
                     <span class="nav-icon" aria-hidden="true">♙</span>
                     Propriétaires
                 </a><?php endif; ?>

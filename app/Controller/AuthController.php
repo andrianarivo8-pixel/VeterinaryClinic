@@ -265,7 +265,7 @@ class AuthController
         $routesParRole = [
             'ADMINISTRATEUR' => 'veterinaires',
             'VETERINAIRE' => 'consultations',
-            'GESTIONNAIRE' => 'produits',
+            'GESTIONNAIRE' => 'dashboard',
             'UTILISATEUR' => 'proprietaires',
         ];
         $role = (new Authorization($this->db, $this->session))->rolePrincipal();
