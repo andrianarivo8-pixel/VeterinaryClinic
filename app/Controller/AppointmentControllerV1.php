@@ -8,8 +8,9 @@ use App\Api\Response;
 use App\Model\Appointment;
 use flight\database\SimplePdo;
 use flight\Engine;
+use Throwable;
 
-/** Read-only REST API v1 for appointments. */
+/** REST API v1 for appointments. */
 class AppointmentControllerV1
 {
     private Engine $app;
@@ -45,10 +46,97 @@ class AppointmentControllerV1
         Response::json($this->app, $this->representer($appointment));
     }
 
+    public function create(): void
+    {
+        $donnees = $this->requestData();
+        $modele = new Appointment($this->db);
+        $erreurs = $modele->valider($donnees);
+        if ($erreurs !== []) {
+            Response::json($this->app, ['erreur' => 'Les données sont invalides.', 'champs' => $erreurs], 400);
+            return;
+        }
+
+        try {
+            $id = $modele->creer($donnees);
+            $appointment = $modele->trouver($id);
+        } catch (Throwable $exception) {
+            Response::internalError($this->app);
+            return;
+        }
+        if ($appointment === null) {
+            Response::internalError($this->app);
+            return;
+        }
+
+        $location = '/api/v1/rendezvous/' . $id;
+        $this->app->response()->header('Location', $location);
+        Response::json($this->app, $this->representer($appointment), 201);
+    }
+
+    /** @param string|int $id */
+    public function update($id): void
+    {
+        $idRendezvous = (int) $id;
+        $modele = new Appointment($this->db);
+        if ($modele->trouver($idRendezvous) === null) {
+            Response::json($this->app, ['erreur' => 'Rendez-vous introuvable.'], 404);
+            return;
+        }
+
+        $donnees = $this->requestData();
+        $erreurs = $modele->valider($donnees);
+        if ($erreurs !== []) {
+            Response::json($this->app, ['erreur' => 'Les données sont invalides.', 'champs' => $erreurs], 400);
+            return;
+        }
+
+        try {
+            $modele->modifier($idRendezvous, $donnees);
+            $appointment = $modele->trouver($idRendezvous);
+        } catch (Throwable $exception) {
+            Response::internalError($this->app);
+            return;
+        }
+        Response::json($this->app, $this->representer($appointment));
+    }
+
+    /** @param string|int $id */
+    public function delete($id): void
+    {
+        $idRendezvous = (int) $id;
+        $modele = new Appointment($this->db);
+        if ($modele->trouver($idRendezvous) === null) {
+            Response::json($this->app, ['erreur' => 'Rendez-vous introuvable.'], 404);
+            return;
+        }
+
+        try {
+            $modele->annuler($idRendezvous);
+        } catch (Throwable $exception) {
+            Response::internalError($this->app);
+            return;
+        }
+
+        Response::noContent($this->app);
+    }
+
     private function queryString(string $name): string
     {
         $value = $this->app->request()->query[$name] ?? '';
         return is_scalar($value) ? trim((string) $value) : '';
+    }
+
+    /** @return array<string,mixed> */
+    private function requestData(): array
+    {
+        $data = $this->app->request()->data;
+        return [
+            'id_animal' => $data['id_animal'] ?? '',
+            'id_veterinaire' => $data['id_veterinaire'] ?? '',
+            'date_rendezvous' => trim((string) ($data['date_rendezvous'] ?? '')),
+            'motif' => trim((string) ($data['motif'] ?? '')),
+            'statut' => trim((string) ($data['statut'] ?? '')),
+        ];
     }
 
     /** @return array<string,mixed> */

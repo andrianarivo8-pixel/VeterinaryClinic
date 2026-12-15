@@ -16,8 +16,8 @@
 | 0      | Préparation                     | fait     | 30                 |                     |
 | 1      | Isoler le modèle                | fait     | 30                 | 9d0b7ee             |
 | 2      | Première route API v1           | Fait     | 30                 | 6bfd5f3             |
-| 3      | Codes HTTP et erreurs JSON       | Fait     |                  | —                   |
-| 4      | POST, PUT, DELETE                | À faire |                    |                     |
+| 3      | Codes HTTP et erreurs JSON       | Fait     | 20                 | 8a1df3b             |
+| 4      | POST, PUT, DELETE                | Fait     |                  | —                   |
 | 5      | Validation et format d'erreur v1 | À faire |                    |                     |
 | 6      | Pourquoi versionner (exercice)   | À faire |                    |                     |
 | 7      | Version 2                        | À faire |                    |                     |
@@ -60,8 +60,13 @@ générique en `500`, sans exposer les détails techniques.
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
+POST /api/v1/rendezvous       → 201 + Location
+PUT /api/v1/rendezvous/1      → 200
+DELETE /api/v1/rendezvous/1   → 204
 ```
+
+Le `DELETE` annule le rendez-vous en passant son statut à `Annulé`, afin de
+conserver l'historique. Les erreurs d'identifiant inexistant renvoient `404`.
 
 ### Partie 5 — Validation (400)
 
@@ -136,12 +141,13 @@ stable.
 
 ## 6. Difficultés rencontrées
 
-| Partie | Difficulté                                                             | Solution trouvée (ou question restée ouverte)                                                        |
-| ------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 2      | Le sujet parle de `commandes`, mais le projet utilise `rendezvous`. | Adaptation vers une ressource métier déjà présente dans l'application.                             |
-| 2      | L'API doit respecter l'authentification et les permissions existantes.  | Utilisation de `AuthMiddleware` et `rendezvous.consulter`.                                         |
-| 2      | PHPStan global rencontre une erreur interne de son serveur TCP.         | Analyse ciblée des nouveaux fichiers réussie ; problème à revoir avec la configuration de PHPStan. |
-| 3      | FlightPHP utilise des gestionnaires par défaut pour les erreurs de route. | Les gestionnaires `notFound`, `methodNotFound` et `error` sont adaptés aux chemins API. |
+| Partie | Difficulté                                                                | Solution trouvée (ou question restée ouverte)                                                        |
+| ------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 2      | Le sujet parle de `commandes`, mais le projet utilise `rendezvous`.    | Adaptation vers une ressource métier déjà présente dans l'application.                             |
+| 2      | L'API doit respecter l'authentification et les permissions existantes.     | Utilisation de `AuthMiddleware` et `rendezvous.consulter`.                                         |
+| 2      | PHPStan global rencontre une erreur interne de son serveur TCP.            | Analyse ciblée des nouveaux fichiers réussie ; problème à revoir avec la configuration de PHPStan. |
+| 3      | FlightPHP utilise des gestionnaires par défaut pour les erreurs de route. | Les gestionnaires `notFound`, `methodNotFound` et `error` sont adaptés aux chemins API.         |
+| 4      | La suppression physique ferait perdre l'historique médical. | `DELETE` utilise la méthode métier `annuler` et renvoie `204`. |
 
 ---
 
@@ -153,7 +159,8 @@ L'IA est autorisée. Notez chaque usage significatif.
 | ------ | -------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------- |
 | 2      | Assistant IA   | Création du contrôleur API v1, des routes, des tests et du script curl. | Adaptée au modèle réel `rendezvous`.                            | `composer test`, test ciblé PHPStan et `git diff --check`. |
 | 2      | Assistant IA   | Analyse du choix de la ressource et adaptation du todo.                   | Corrigée après comparaison avec les tables et les règles métier. | Lecture du schéma et vérifications locales.                   |
-| 3      | Assistant IA   | Création des réponses JSON communes et gestion des erreurs API.           | Adaptée aux mécanismes réels de FlightPHP. | Tests PHPUnit et analyse PHPStan ciblée. |
+| 3      | Assistant IA   | Création des réponses JSON communes et gestion des erreurs API.         | Adaptée aux mécanismes réels de FlightPHP.                        | Tests PHPUnit et analyse PHPStan ciblée.                       |
+| 4      | Assistant IA   | Ajout des routes POST, PUT et DELETE pour les rendez-vous. | Adaptée pour conserver l'annulation métier. | Tests PHPUnit et vérification du script curl. |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 

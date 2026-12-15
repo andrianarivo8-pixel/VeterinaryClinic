@@ -40,4 +40,9 @@ final class Response
     {
         self::json($app, ['erreur' => 'Une erreur interne est survenue.'], 500);
     }
+
+    public static function noContent(Engine $app): void
+    {
+        $app->response()->clearBody()->status(204);
+    }
 }

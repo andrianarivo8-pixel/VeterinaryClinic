@@ -44,13 +44,13 @@
 
 **Responsable : 3929**
 
-- [ ] Ajouter `POST /api/v1/rendezvous` avec réponse `201`.
-- [ ] Ajouter l'en-tête `Location`.
-- [ ] Ajouter `PUT /api/v1/rendezvous/@id`.
-- [ ] Ajouter `DELETE /api/v1/rendezvous/@id`.
-- [ ] Faire correspondre DELETE à l'annulation du rendez-vous.
-- [ ] Vérifier que les changements apparaissent dans `/rendezvous`.
-- [ ] Compléter les tests d'écriture.
+- [x] Ajouter `POST /api/v1/rendezvous` avec réponse `201`.
+- [x] Ajouter l'en-tête `Location`.
+- [x] Ajouter `PUT /api/v1/rendezvous/@id`.
+- [x] Ajouter `DELETE /api/v1/rendezvous/@id`.
+- [x] Faire correspondre DELETE à l'annulation du rendez-vous.
+- [x] Vérifier que les changements apparaissent dans `/rendezvous`.
+- [x] Compléter les tests d'écriture.
 
 ## Étape 5 — Validation commune
 

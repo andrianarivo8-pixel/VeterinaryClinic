@@ -31,6 +31,9 @@ COOKIE_FILE=/tmp/docteur-pet-session.txt ./tests/api-v1.sh
 | `GET /api/v1/rendezvous/999999` | Code `404` et erreur JSON |
 | `GET /api/v1/inconnue` | Code `404` et erreur JSON |
 | `POST /api/v1/rendezvous/1` | Code `405` et en-tête `Allow` |
+| `POST /api/v1/rendezvous` | Code `201` et en-tête `Location` |
+| `PUT /api/v1/rendezvous/1` | Code `200` |
+| `DELETE /api/v1/rendezvous/1` | Code `204`, rendez-vous annulé |
 
 ## Vérifications complémentaires
 

@@ -161,9 +161,14 @@ $router->group('', function (Router $router) use ($config) {
         // API v1 — RENDEZ-VOUS EN LECTURE
         // ---------------------------------------------
 
-        $router->group('/api/v1/rendezvous', function (Router $router) {
+        $router->group('/api/v1/rendezvous', function (Router $router) use ($verifierPermission) {
             $router->get('', [AppointmentControllerV1::class, 'index']);
             $router->get('/@id:[0-9]+', [AppointmentControllerV1::class, 'show']);
+            $router->group('', function (Router $router) {
+                $router->post('', [AppointmentControllerV1::class, 'create']);
+                $router->put('/@id:[0-9]+', [AppointmentControllerV1::class, 'update']);
+                $router->delete('/@id:[0-9]+', [AppointmentControllerV1::class, 'delete']);
+            }, [$verifierPermission('rendezvous.gerer')]);
         }, [$verifierPermission('rendezvous.consulter')]);
 
 

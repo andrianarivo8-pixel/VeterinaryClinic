@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Controller\AppointmentControllerV1;
+use App\Model\Appointment;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\net\Request;
+use flight\net\Response as FlightResponse;
 use flight\util\Collection;
 use PDO;
 use PHPUnit\Framework\TestCase;
@@ -83,5 +85,73 @@ class AppointmentControllerV1Test extends TestCase
         );
 
         (new AppointmentControllerV1($app, $this->db))->show(999);
+    }
+
+    public function testCreationRetourne201EtLocation(): void
+    {
+        $request = new Request();
+        $request->data = new Collection([
+            'id_animal' => '1',
+            'id_veterinaire' => '1',
+            'date_rendezvous' => '2026-12-21T11:00',
+            'motif' => 'Vaccination',
+            'statut' => 'En attente',
+        ]);
+        $response = $this->getMockBuilder(FlightResponse::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['header'])
+            ->getMock();
+        $response->expects($this->once())->method('header')->with('Location', '/api/v1/rendezvous/2');
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['json', 'request', 'response'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->method('response')->willReturn($response);
+        $app->expects($this->once())->method('json')->with($this->isType('array'), 201, true, 'utf-8', JSON_PRETTY_PRINT);
+
+        (new AppointmentControllerV1($app, $this->db))->create();
+        self::assertSame(2, (new Appointment($this->db))->compter('', 'En attente'));
+    }
+
+    public function testModificationRetourneLeRendezVousMisAJour(): void
+    {
+        $request = new Request();
+        $request->data = new Collection([
+            'id_animal' => '1',
+            'id_veterinaire' => '1',
+            'date_rendezvous' => '2026-12-22T12:00',
+            'motif' => 'Contrôle annuel',
+            'statut' => 'Confirmé',
+        ]);
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['json', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('json')->with($this->callback(
+            static fn (array $data): bool => $data['statut'] === 'Confirmé' && $data['motif'] === 'Contrôle annuel'
+        ));
+
+        (new AppointmentControllerV1($app, $this->db))->update(1);
+    }
+
+    public function testSuppressionAnnuleEtRetourne204(): void
+    {
+        $response = $this->getMockBuilder(FlightResponse::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['clearBody', 'status'])
+            ->getMock();
+        $response->expects($this->once())->method('clearBody')->willReturnSelf();
+        $response->expects($this->once())->method('status')->with(204)->willReturnSelf();
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['response'])
+            ->getMock();
+        $app->method('response')->willReturn($response);
+
+        (new AppointmentControllerV1($app, $this->db))->delete(1);
+
+        self::assertSame('Annulé', (new Appointment($this->db))->trouver(1)?->statut);
     }
 }

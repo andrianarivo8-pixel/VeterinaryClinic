@@ -106,13 +106,13 @@ de la v1 existants passent toujours.
 
 **Responsable : 3929**
 
-- [ ] Ajouter `POST /api/v1/rendezvous` avec réponse `201`.
-- [ ] Ajouter l'en-tête `Location` après une création.
-- [ ] Ajouter `PUT /api/v1/rendezvous/@id` avec réponses `200`, `400` ou `404`.
-- [ ] Ajouter `DELETE /api/v1/rendezvous/@id` pour annuler le rendez-vous,
+- [X] Ajouter `POST /api/v1/rendezvous` avec réponse `201`.
+- [X] Ajouter l'en-tête `Location` après une création.
+- [X] Ajouter `PUT /api/v1/rendezvous/@id` avec réponses `200`, `400` ou `404`.
+- [X] Ajouter `DELETE /api/v1/rendezvous/@id` pour annuler le rendez-vous,
   avec réponse `204` ou `404`.
-- [ ] Vérifier qu'un rendez-vous inexistant n'est jamais modifié ou annulé.
-- [ ] Compléter `tests/api-v1.sh` avec les appels d'écriture.
+- [X] Vérifier qu'un rendez-vous inexistant n'est jamais modifié ou annulé.
+- [X] Compléter `tests/api-v1.sh` avec les appels d'écriture.
 
 **Passage de relais :** les changements visibles dans l'API apparaissent aussi
 dans la page web `/rendezvous`.
