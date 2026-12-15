@@ -121,13 +121,13 @@ dans la page web `/rendezvous`.
 
 **Responsable : 4190**
 
-- [ ] Utiliser la même validation pour les formulaires web et l'API v1.
-- [ ] Refuser un animal ou un vétérinaire inexistant.
-- [ ] Refuser une date vide ou invalide.
-- [ ] Refuser un statut qui ne fait pas partie des statuts autorisés.
-- [ ] Retourner `400` avec le format v1 :
+- [X] Utiliser la même validation pour les formulaires web et l'API v1.
+- [X] Refuser un animal ou un vétérinaire inexistant.
+- [X] Refuser une date vide ou invalide.
+- [X] Refuser un statut qui ne fait pas partie des statuts autorisés.
+- [X] Retourner `400` avec le format v1 :
   `{ "erreur": "message" }`.
-- [ ] Ajouter les tests des erreurs de validation.
+- [X] Ajouter les tests des erreurs de validation.
 
 **Passage de relais :** une règle modifiée dans le modèle est appliquée à la
 fois au site et à l'API.

@@ -70,9 +70,13 @@ class Appointment
 
         if ($idAnimal === false || $idAnimal === null || $idAnimal <= 0) {
             $erreurs['id_animal'] = 'Sélectionnez un animal.';
+        } elseif (!$this->animalExiste((int) $idAnimal)) {
+            $erreurs['id_animal'] = 'L’animal sélectionné n’existe pas.';
         }
         if ($idVeterinaire === false || $idVeterinaire === null || $idVeterinaire <= 0) {
             $erreurs['id_veterinaire'] = 'Sélectionnez un vétérinaire.';
+        } elseif (!$this->veterinaireExiste((int) $idVeterinaire)) {
+            $erreurs['id_veterinaire'] = 'Le vétérinaire sélectionné n’existe pas.';
         }
 
         $date = \DateTime::createFromFormat('Y-m-d\\TH:i', $dateRendezvous);
@@ -85,6 +89,20 @@ class Appointment
         }
 
         return $erreurs;
+    }
+
+    private function animalExiste(int $id): bool
+    {
+        $statement = $this->db->prepare('SELECT COUNT(*) FROM animaux WHERE id_animal = :id AND archive = 0');
+        $statement->execute([':id' => $id]);
+        return (int) $statement->fetchColumn() > 0;
+    }
+
+    private function veterinaireExiste(int $id): bool
+    {
+        $statement = $this->db->prepare('SELECT COUNT(*) FROM veterinaires WHERE id_veterinaire = :id');
+        $statement->execute([':id' => $id]);
+        return (int) $statement->fetchColumn() > 0;
     }
 
     /** @return array<int,self> */

@@ -71,4 +71,17 @@ class AppointmentTest extends TestCase
         self::assertArrayHasKey('date_rendezvous', $erreurs);
         self::assertArrayHasKey('statut', $erreurs);
     }
+
+    public function testValidationRefuseLesRelationsInexistantes(): void
+    {
+        $erreurs = (new Appointment($this->db))->valider([
+            'id_animal' => '999',
+            'id_veterinaire' => '999',
+            'date_rendezvous' => '2026-12-12T10:00',
+            'statut' => 'En attente',
+        ]);
+
+        self::assertSame('L’animal sélectionné n’existe pas.', $erreurs['id_animal']);
+        self::assertSame('Le vétérinaire sélectionné n’existe pas.', $erreurs['id_veterinaire']);
+    }
 }

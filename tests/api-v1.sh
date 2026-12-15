@@ -43,3 +43,11 @@ curl -i -X PUT \
 echo
 echo "Annulation du rendez-vous 1 :"
 curl -i -X DELETE --cookie "$COOKIE_FILE" "$BASE_URL/api/v1/rendezvous/1"
+
+echo
+echo "Données invalides :"
+curl -i -X POST \
+  -H 'Content-Type: application/json' \
+  --cookie "$COOKIE_FILE" \
+  -d '{"id_animal":999999,"id_veterinaire":1,"date_rendezvous":"2026-12-21T11:00","motif":"","statut":"En attente"}' \
+  "$BASE_URL/api/v1/rendezvous"

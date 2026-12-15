@@ -45,4 +45,11 @@ final class Response
     {
         $app->response()->clearBody()->status(204);
     }
+
+    /** @param array<string,string> $errors */
+    public static function validationError(Engine $app, array $errors): void
+    {
+        $message = (string) reset($errors);
+        self::json($app, ['erreur' => $message !== '' ? $message : 'Les données sont invalides.'], 400);
+    }
 }

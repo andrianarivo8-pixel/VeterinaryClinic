@@ -56,12 +56,12 @@
 
 **Responsable : 4190**
 
-- [ ] Utiliser la même validation pour le web et l'API.
-- [ ] Refuser un animal ou un vétérinaire inexistant.
-- [ ] Refuser une date vide ou invalide.
-- [ ] Refuser un statut invalide.
-- [ ] Retourner les erreurs v1 au format `{ "erreur": "message" }`.
-- [ ] Ajouter les tests de validation.
+- [x] Utiliser la même validation pour le web et l'API.
+- [x] Refuser un animal ou un vétérinaire inexistant.
+- [x] Refuser une date vide ou invalide.
+- [x] Refuser un statut invalide.
+- [x] Retourner les erreurs v1 au format `{ "erreur": "message" }`.
+- [x] Ajouter les tests de validation.
 
 ## Étape 6 — Contrat des versions
 

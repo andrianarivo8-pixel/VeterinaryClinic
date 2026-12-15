@@ -18,7 +18,7 @@
 | 2      | Première route API v1           | Fait     | 30                 | 6bfd5f3             |
 | 3      | Codes HTTP et erreurs JSON       | Fait     | 20                 | 8a1df3b             |
 | 4      | POST, PUT, DELETE                | Fait     |                  | —                   |
-| 5      | Validation et format d'erreur v1 | À faire |                    |                     |
+| 5      | Validation et format d'erreur v1 | Fait     |                  | —                   |
 | 6      | Pourquoi versionner (exercice)   | À faire |                    |                     |
 | 7      | Version 2                        | À faire |                    |                     |
 | 8      | Dépréciation de la v1          | À faire |                    |                     |
@@ -71,8 +71,13 @@ conserver l'historique. Les erreurs d'identifiant inexistant renvoient `404`.
 ### Partie 5 — Validation (400)
 
 ```
-(commande + réponse)
+POST /api/v1/rendezvous avec un animal inexistant → 400
+{"erreur":"L’animal sélectionné n’existe pas."}
 ```
+
+La validation est partagée entre le formulaire web et l'API. Elle vérifie les
+relations, la date et le statut, tout en conservant le format d'erreur v1
+simple.
 
 ### Partie 7 — Liste v2 avec pagination et filtre
 
@@ -148,6 +153,7 @@ stable.
 | 2      | PHPStan global rencontre une erreur interne de son serveur TCP.            | Analyse ciblée des nouveaux fichiers réussie ; problème à revoir avec la configuration de PHPStan. |
 | 3      | FlightPHP utilise des gestionnaires par défaut pour les erreurs de route. | Les gestionnaires `notFound`, `methodNotFound` et `error` sont adaptés aux chemins API.         |
 | 4      | La suppression physique ferait perdre l'historique médical. | `DELETE` utilise la méthode métier `annuler` et renvoie `204`. |
+| 5      | Les identifiants doivent être vérifiés avant l'écriture en base. | La validation du modèle vérifie l'existence de l'animal et du vétérinaire. |
 
 ---
 
@@ -161,6 +167,7 @@ L'IA est autorisée. Notez chaque usage significatif.
 | 2      | Assistant IA   | Analyse du choix de la ressource et adaptation du todo.                   | Corrigée après comparaison avec les tables et les règles métier. | Lecture du schéma et vérifications locales.                   |
 | 3      | Assistant IA   | Création des réponses JSON communes et gestion des erreurs API.         | Adaptée aux mécanismes réels de FlightPHP.                        | Tests PHPUnit et analyse PHPStan ciblée.                       |
 | 4      | Assistant IA   | Ajout des routes POST, PUT et DELETE pour les rendez-vous. | Adaptée pour conserver l'annulation métier. | Tests PHPUnit et vérification du script curl. |
+| 5      | Assistant IA   | Partage de la validation entre le web et l'API. | Adaptée au format d'erreur simple de la v1. | Tests PHPUnit et PHPStan ciblé. |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 

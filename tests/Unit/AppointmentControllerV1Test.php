@@ -28,7 +28,7 @@ class AppointmentControllerV1Test extends TestCase
             id_utilisateur INTEGER PRIMARY KEY, nom TEXT, prenom TEXT
         )");
         $this->db->exec('CREATE TABLE veterinaires (id_veterinaire INTEGER PRIMARY KEY, id_utilisateur INTEGER)');
-        $this->db->exec('CREATE TABLE animaux (id_animal INTEGER PRIMARY KEY, nom TEXT)');
+        $this->db->exec('CREATE TABLE animaux (id_animal INTEGER PRIMARY KEY, nom TEXT, archive INTEGER DEFAULT 0)');
         $this->db->exec('CREATE TABLE proprietaires (id_proprietaire INTEGER PRIMARY KEY, nom TEXT, prenom TEXT)');
         $this->db->exec('CREATE TABLE animal_proprio (id_animal INTEGER, id_proprietaire INTEGER)');
         $this->db->exec('CREATE TABLE rendezvous (id_rendezvous INTEGER PRIMARY KEY, id_animal INTEGER, id_veterinaire INTEGER, date_rendezvous TEXT, motif TEXT, statut TEXT)');
@@ -153,5 +153,31 @@ class AppointmentControllerV1Test extends TestCase
         (new AppointmentControllerV1($app, $this->db))->delete(1);
 
         self::assertSame('Annulé', (new Appointment($this->db))->trouver(1)?->statut);
+    }
+
+    public function testCreationInvalideRetourneLeFormatDErreurV1(): void
+    {
+        $request = new Request();
+        $request->data = new Collection([
+            'id_animal' => '999',
+            'id_veterinaire' => '1',
+            'date_rendezvous' => '2026-12-21T11:00',
+            'motif' => '',
+            'statut' => 'En attente',
+        ]);
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['json', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('json')->with(
+            ['erreur' => 'L’animal sélectionné n’existe pas.'],
+            400,
+            true,
+            'utf-8',
+            JSON_PRETTY_PRINT
+        );
+
+        (new AppointmentControllerV1($app, $this->db))->create();
     }
 }

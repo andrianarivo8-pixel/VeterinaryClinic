@@ -34,6 +34,7 @@ COOKIE_FILE=/tmp/docteur-pet-session.txt ./tests/api-v1.sh
 | `POST /api/v1/rendezvous` | Code `201` et en-tête `Location` |
 | `PUT /api/v1/rendezvous/1` | Code `200` |
 | `DELETE /api/v1/rendezvous/1` | Code `204`, rendez-vous annulé |
+| `POST /api/v1/rendezvous` avec un animal inexistant | Code `400` et `{ "erreur": "..." }` |
 
 ## Vérifications complémentaires
 

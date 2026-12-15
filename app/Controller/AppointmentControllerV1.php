@@ -52,7 +52,7 @@ class AppointmentControllerV1
         $modele = new Appointment($this->db);
         $erreurs = $modele->valider($donnees);
         if ($erreurs !== []) {
-            Response::json($this->app, ['erreur' => 'Les données sont invalides.', 'champs' => $erreurs], 400);
+            Response::validationError($this->app, $erreurs);
             return;
         }
 
@@ -86,7 +86,7 @@ class AppointmentControllerV1
         $donnees = $this->requestData();
         $erreurs = $modele->valider($donnees);
         if ($erreurs !== []) {
-            Response::json($this->app, ['erreur' => 'Les données sont invalides.', 'champs' => $erreurs], 400);
+            Response::validationError($this->app, $erreurs);
             return;
         }
 
