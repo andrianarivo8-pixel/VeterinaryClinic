@@ -13,6 +13,7 @@ use App\Controller\HomeController;
 use App\Controller\AuthController;
 use App\Controller\AnimalController;
 use App\Controller\AppointmentController;
+use App\Controller\AppointmentControllerV1;
 use App\Controller\VaccinationController;
 use App\Controller\ProductController;
 use App\Controller\ProfileController;
@@ -154,6 +155,15 @@ $router->group('', function (Router $router) use ($config) {
                 $router->post('/@id:[0-9]+/modifier', [AppointmentController::class, 'mettreAJour']);
                 $router->post('/@id:[0-9]+/annuler', [AppointmentController::class, 'annuler']);
             }, [$verifierPermission('rendezvous.gerer')]);
+        }, [$verifierPermission('rendezvous.consulter')]);
+
+        // ---------------------------------------------
+        // API v1 — RENDEZ-VOUS EN LECTURE
+        // ---------------------------------------------
+
+        $router->group('/api/v1/rendezvous', function (Router $router) {
+            $router->get('', [AppointmentControllerV1::class, 'index']);
+            $router->get('/@id:[0-9]+', [AppointmentControllerV1::class, 'show']);
         }, [$verifierPermission('rendezvous.consulter')]);
 
 

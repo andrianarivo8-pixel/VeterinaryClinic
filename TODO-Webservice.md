@@ -5,19 +5,17 @@
 Ajouter une API REST à Docteur Pet sans modifier le fonctionnement des pages
 HTML. L'API utilisera les mêmes modèles et la même base SQLite que le site.
 
-Le TP sera réalisé sur la ressource `rendezvous`. C'est une ressource métier
-centrale, déjà utilisée par l'application web et disposant de règles claires :
-animal, vétérinaire, date, motif et statut.
+Le TP sera réalisé sur la ressource `rendezvous`. C
 
 ### Adaptation des exemples du sujet
 
-| Exemple du sujet  | Ressource utilisée dans le projet  |
-| ----------------- | ----------------------------------- |
-| `commandes`     | `rendezvous`                                      |
-| `client`        | propriétaire(s) lié(s) à l'animal                 |
-| `date_cmd`      | `date_rendezvous`                                 |
-| `statut`        | statut du rendez-vous                             |
-| `montant`       | non applicable : aucun prix n'est porté par un rendez-vous |
+| Exemple du sujet | Ressource utilisée dans le projet                          |
+| ---------------- | ----------------------------------------------------------- |
+| `commandes`    | `rendezvous`                                              |
+| `client`       | propriétaire(s) lié(s) à l'animal                        |
+| `date_cmd`     | `date_rendezvous`                                         |
+| `statut`       | statut du rendez-vous                                       |
+| `montant`      | non applicable : aucun prix n'est porté par un rendez-vous |
 
 La v2 ajoutera une enveloppe `data/meta`, la pagination, la recherche et des
 relations présentées sous forme d'objets. Le format de prix du sujet ne sera
@@ -82,11 +80,11 @@ reste dans les futures routes API.
 **Responsable : 3929**
 
 - [ ] Créer `app/Api/routes.php`.
-- [ ] Ajouter `GET /api/v1/rendezvous`.
-- [ ] Ajouter `GET /api/v1/rendezvous/@id`.
-- [ ] Créer `AppointmentControllerV1`.
-- [ ] Retourner du JSON avec le code `200`.
-- [ ] Ajouter les premiers appels `curl` dans `tests/api-v1.sh`.
+- [x] Ajouter `GET /api/v1/rendezvous`.
+- [x] Ajouter `GET /api/v1/rendezvous/@id`.
+- [x] Créer `AppointmentControllerV1`.
+- [x] Retourner du JSON avec le code `200`.
+- [x] Ajouter les premiers appels `curl` dans `tests/api-v1.sh`.
 
 **Passage de relais :** la liste et le détail répondent en JSON valide, et les
 réponses sont enregistrées dans le script de test.
