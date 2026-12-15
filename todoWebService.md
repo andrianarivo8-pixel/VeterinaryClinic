@@ -34,11 +34,11 @@
 
 **Responsable : 4190**
 
-- [ ] Créer les réponses JSON communes.
-- [ ] Gérer les erreurs `400`, `404`, `405` et `500`.
-- [ ] Retourner une erreur JSON pour les routes API inconnues.
-- [ ] Empêcher l'affichage d'une page HTML pour une erreur API.
-- [ ] Ajouter les tests d'erreur.
+- [x] Créer les réponses JSON communes.
+- [x] Gérer les erreurs `404`, `405` et `500`.
+- [x] Retourner une erreur JSON pour les routes API inconnues.
+- [x] Empêcher l'affichage d'une page HTML pour une erreur API.
+- [x] Ajouter les tests d'erreur.
 
 ## Étape 4 — Écriture API v1
 

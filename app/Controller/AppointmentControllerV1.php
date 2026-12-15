@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Api\Response;
 use App\Model\Appointment;
 use flight\database\SimplePdo;
 use flight\Engine;
@@ -29,7 +30,7 @@ class AppointmentControllerV1
             $this->queryString('date')
         );
 
-        $this->app->json(array_map([$this, 'representer'], $appointments), 200, true, 'utf-8', JSON_PRETTY_PRINT);
+        Response::json($this->app, array_map([$this, 'representer'], $appointments));
     }
 
     /** @param string|int $id */
@@ -37,11 +38,11 @@ class AppointmentControllerV1
     {
         $appointment = (new Appointment($this->db))->trouver((int) $id);
         if ($appointment === null) {
-            $this->app->json(['erreur' => 'Rendez-vous introuvable.'], 404);
+            Response::json($this->app, ['erreur' => 'Rendez-vous introuvable.'], 404);
             return;
         }
 
-        $this->app->json($this->representer($appointment), 200, true, 'utf-8', JSON_PRETTY_PRINT);
+        Response::json($this->app, $this->representer($appointment));
     }
 
     private function queryString(string $name): string

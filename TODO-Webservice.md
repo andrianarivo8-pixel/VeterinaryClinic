@@ -93,11 +93,11 @@ réponses sont enregistrées dans le script de test.
 
 **Responsable : 4190**
 
-- [ ] Créer `app/Api/Response.php` pour les réponses JSON communes.
-- [ ] Retourner `404` pour un rendez-vous inexistant.
-- [ ] Retourner `404` en JSON pour une route `/api` inconnue.
-- [ ] Prévoir `405` pour un verbe HTTP non autorisé si Flight le permet.
-- [ ] Ne jamais afficher une page HTML sur une erreur API.
+- [X] Créer `app/Api/Response.php` pour les réponses JSON communes.
+- [X] Retourner `404` pour un rendez-vous inexistant.
+- [X] Retourner `404` en JSON pour une route `/api` inconnue.
+- [X] Prévoir `405` pour un verbe HTTP non autorisé si Flight le permet.
+- [X] Ne jamais afficher une page HTML sur une erreur API.
 
 **Passage de relais :** les appels `404` renvoient un JSON stable et les tests
 de la v1 existants passent toujours.

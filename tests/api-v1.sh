@@ -15,3 +15,11 @@ curl -i --cookie "$COOKIE_FILE" "$BASE_URL/api/v1/rendezvous/1"
 echo
 echo "Rendez-vous inexistant :"
 curl -i --cookie "$COOKIE_FILE" "$BASE_URL/api/v1/rendezvous/999999"
+
+echo
+echo "Route API inexistante :"
+curl -i --cookie "$COOKIE_FILE" "$BASE_URL/api/v1/inconnue"
+
+echo
+echo "Méthode HTTP non autorisée :"
+curl -i -X POST --cookie "$COOKIE_FILE" "$BASE_URL/api/v1/rendezvous/1"

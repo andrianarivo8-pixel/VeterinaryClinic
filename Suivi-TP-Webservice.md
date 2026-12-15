@@ -14,9 +14,9 @@
 | Partie | Intitulé                        | Statut   | Temps passé (min) | Commit (hash court) |
 | ------ | -------------------------------- | -------- | ------------------ | ------------------- |
 | 0      | Préparation                     | fait     | 30                 |                     |
-| 1      | Isoler le modèle                | fait     | 30                 |                     |
+| 1      | Isoler le modèle                | fait     | 30                 | 9d0b7ee             |
 | 2      | Première route API v1           | Fait     | 30                 | 6bfd5f3             |
-| 3      | Codes HTTP et erreurs JSON       | À faire |                    |                     |
+| 3      | Codes HTTP et erreurs JSON       | Fait     |                  | —                   |
 | 4      | POST, PUT, DELETE                | À faire |                    |                     |
 | 5      | Validation et format d'erreur v1 | À faire |                    |                     |
 | 6      | Pourquoi versionner (exercice)   | À faire |                    |                     |
@@ -47,8 +47,15 @@ Les routes API utilisent le modèle existant `Appointment` et la permission
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+COOKIE_FILE=/tmp/docteur-pet-session.txt ./tests/api-v1.sh
+
+GET /api/v1/rendezvous/999999 → 404 + erreur JSON
+GET /api/v1/inconnue          → 404 + erreur JSON
+POST /api/v1/rendezvous/1     → 405 + en-tête Allow
 ```
+
+Les erreurs API sont renvoyées en JSON. Une erreur interne renvoie un message
+générique en `500`, sans exposer les détails techniques.
 
 ### Partie 4 — POST / PUT / DELETE
 
@@ -134,6 +141,7 @@ stable.
 | 2      | Le sujet parle de `commandes`, mais le projet utilise `rendezvous`. | Adaptation vers une ressource métier déjà présente dans l'application.                             |
 | 2      | L'API doit respecter l'authentification et les permissions existantes.  | Utilisation de `AuthMiddleware` et `rendezvous.consulter`.                                         |
 | 2      | PHPStan global rencontre une erreur interne de son serveur TCP.         | Analyse ciblée des nouveaux fichiers réussie ; problème à revoir avec la configuration de PHPStan. |
+| 3      | FlightPHP utilise des gestionnaires par défaut pour les erreurs de route. | Les gestionnaires `notFound`, `methodNotFound` et `error` sont adaptés aux chemins API. |
 
 ---
 
@@ -145,6 +153,7 @@ L'IA est autorisée. Notez chaque usage significatif.
 | ------ | -------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------- |
 | 2      | Assistant IA   | Création du contrôleur API v1, des routes, des tests et du script curl. | Adaptée au modèle réel `rendezvous`.                            | `composer test`, test ciblé PHPStan et `git diff --check`. |
 | 2      | Assistant IA   | Analyse du choix de la ressource et adaptation du todo.                   | Corrigée après comparaison avec les tables et les règles métier. | Lecture du schéma et vérifications locales.                   |
+| 3      | Assistant IA   | Création des réponses JSON communes et gestion des erreurs API.           | Adaptée aux mécanismes réels de FlightPHP. | Tests PHPUnit et analyse PHPStan ciblée. |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 

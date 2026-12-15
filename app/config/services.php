@@ -15,12 +15,14 @@
  */
 
 use App\Utils\Config;
+use App\Api\Response;
 use App\Utils\Authorization;
 use App\Utils\DatabaseFactory;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
+use flight\net\Route;
 use flight\Session;
 use flight\template\View;
 use Tracy\Debugger;
@@ -177,6 +179,11 @@ $app->view()->set($variables);
 $phpView->set($variables);
 
 $app->map('notFound', function () use ($app) {
+    if (Response::isApiRequest($app)) {
+        Response::notFound($app);
+        return;
+    }
+
     $app->response()
         ->clearBody()
         ->status(404);
@@ -187,4 +194,24 @@ $app->map('notFound', function () use ($app) {
             ['libelle' => 'Page introuvable'],
         ],
     ]);
+});
+
+$app->map('methodNotFound', function (Route $route) use ($app): void {
+    if (Response::isApiRequest($app)) {
+        Response::methodNotAllowed($app, $route);
+        return;
+    }
+
+    $app->response()->header('Allow', implode(', ', $route->methods));
+    $app->halt(405, 'Method Not Allowed. Allowed Methods are: ' . implode(', ', $route->methods));
+});
+
+$app->map('error', function (Throwable $exception) use ($app): void {
+    if (Response::isApiRequest($app)) {
+        $app->response()->clearBody();
+        Response::internalError($app);
+        return;
+    }
+
+    throw $exception;
 });
