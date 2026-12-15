@@ -13,9 +13,9 @@
 
 | Partie | Intitulé                        | Statut   | Temps passé (min) | Commit (hash court) |
 | ------ | -------------------------------- | -------- | ------------------ | ------------------- |
-| 0      | Préparation                     | À faire |                    |                     |
+| 0      | Préparation                     | En cours |                    |                     |
 | 1      | Isoler le modèle                | À faire |                    |                     |
-| 2      | Première route API v1           | À faire |                    |                     |
+| 2      | Première route API v1           | Fait     | 30                 | 6bfd5f3             |
 | 3      | Codes HTTP et erreurs JSON       | À faire |                    |                     |
 | 4      | POST, PUT, DELETE                | À faire |                    |                     |
 | 5      | Validation et format d'erreur v1 | À faire |                    |                     |
@@ -31,11 +31,18 @@
 
 Collez, pour chaque partie terminée, la commande `curl` utilisée et les premières lignes de la réponse (code de statut compris).
 
-### Partie 2 — `GET /api/v1/commandes`
+### Partie 2 — `GET /api/v1/rendezvous`
 
 ```
-(commande + réponse)
+COOKIE_FILE=/tmp/docteur-pet-session.txt ./tests/api-v1.sh
+
+GET /api/v1/rendezvous       → 200 + liste JSON
+GET /api/v1/rendezvous/1     → 200 + détail JSON
+GET /api/v1/rendezvous/999999 → 404 + erreur JSON
 ```
+
+Les routes API utilisent le modèle existant `Appointment` et la permission
+`rendezvous.consulter`. Les tests unitaires de l'API v1 passent.
 
 ### Partie 3 — 404 JSON
 
@@ -86,19 +93,24 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-…
+Elle renvoie une liste vide `[]`. C'est un JSON valide et le code HTTP reste
+`200`.
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
-…
+La v1 et la v2 doivent utiliser le même modèle `Appointment`. Seul le format
+de présentation des données change.
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
+La règle doit être centralisée dans le modèle partagé. Cela évite de modifier
+chaque contrôleur API et chaque formulaire séparément.
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
-…
+Un paramètre facultatif comme `?statut=` aurait pu être ajouté sans casser les
+clients existants. Il est conservé pour la v2 afin de garder un contrat v1
+stable.
 
 ---
 
@@ -117,11 +129,11 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 ## 6. Difficultés rencontrées
 
-| Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
-| ------ | ----------- | ----------------------------------------------- |
-|        |             |                                                 |
-|        |             |                                                 |
-|        |             |                                                 |
+| Partie | Difficulté                                                             | Solution trouvée (ou question restée ouverte)                                                        |
+| ------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 2      | Le sujet parle de `commandes`, mais le projet utilise `rendezvous`. | Adaptation vers une ressource métier déjà présente dans l'application.                             |
+| 2      | L'API doit respecter l'authentification et les permissions existantes.  | Utilisation de `AuthMiddleware` et `rendezvous.consulter`.                                         |
+| 2      | PHPStan global rencontre une erreur interne de son serveur TCP.         | Analyse ciblée des nouveaux fichiers réussie ; problème à revoir avec la configuration de PHPStan. |
 
 ---
 
@@ -129,24 +141,25 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 L'IA est autorisée. Notez chaque usage significatif.
 
-| Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
-| ------ | -------------- | ---------------------------- | ------------------------------------------------------- | ----------------------------------------- |
-|        |                |                              |                                                         |                                           |
-|        |                |                              |                                                         |                                           |
-|        |                |                              |                                                         |                                           |
+| Partie | Outil utilisé | Demande formulée (résumé)                                              | Réponse utilisée telle quelle, adaptée ou rejetée ?              | Vérification faite (test, lecture, curl)                       |
+| ------ | -------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 2      | Assistant IA   | Création du contrôleur API v1, des routes, des tests et du script curl. | Adaptée au modèle réel `rendezvous`.                            | `composer test`, test ciblé PHPStan et `git diff --check`. |
+| 2      | Assistant IA   | Analyse du choix de la ressource et adaptation du todo.                   | Corrigée après comparaison avec les tables et les règles métier. | Lecture du schéma et vérifications locales.                   |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
-…
+Une première proposition utilisait `produits` et adaptait artificiellement le
+montant et le stock. Elle a été remplacée par `rendezvous`, plus cohérent avec
+le sujet du projet et les règles métier.
 
 ---
 
 ## 8. Répartition du travail dans le binôme
 
-| Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
-| ------ | ---------------------------------- | --------------------------------------- |
-|        |                                    |                                         |
-|        |                                    |                                         |
+| Membre | Parties principalement réalisées                                 | Parties relues ou testées pour l'autre                    |
+| ------ | ------------------------------------------------------------------ | ---------------------------------------------------------- |
+| 3929   | Préparation de l'API v1, routes de lecture, contrôleur et tests. | Vérification de la structure et des résultats des tests. |
+| 4190   | Relecture prévue et validation de l'étape.                       | Tests de l'API et vérification des permissions.           |
 
 ---
 
@@ -154,10 +167,11 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 **Trois notions retenues :**
 
-1. …
-2. …
-3. …
+1. Une API peut réutiliser les modèles et la base du site web.
+2. Une réponse API doit rester en JSON avec un code HTTP adapté.
+3. Les versions permettent de faire évoluer le format sans casser les clients existants.
 
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
-…
+Ajouter la gestion standardisée des erreurs API et les tests d'intégration avec
+de vraies requêtes `curl` authentifiées.
