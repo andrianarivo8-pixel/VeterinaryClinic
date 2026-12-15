@@ -2,11 +2,9 @@
 
 ## Objectif général
 
-Ajouter une API REST à Docteur Pet sans modifier le fonctionnement des pages
-HTML. L'API utilisera les mêmes modèles et la même base SQLite que le site.
+Ajouter une API REST à Docteur Pet sans modifier le fonctionnement des pages HTML. L'API utilisera les mêmes modèles et la même base SQLite que le site.
 
-Le TP sera réalisé sur la ressource `produits`, car le projet ne possède pas
-encore de module complet `commandes`.
+Le TP sera réalisé sur la ressource `produits`, car le projet ne possède pas encore de module complet `commandes`.
 
 ### Adaptation des exemples du sujet
 
@@ -18,8 +16,7 @@ encore de module complet `commandes`.
 | `statut`        | filtre `stock_faible`             |
 | total de commande | non applicable pour cette ressource |
 
-La v2 ajoutera donc une enveloppe `data/meta`, la pagination, la recherche et
-un format détaillé pour le prix avec la devise `MGA`.
+La v2 ajoutera donc une enveloppe `data/meta`, la pagination, la recherche et un format détaillé pour le prix avec la devise `MGA`.
 
 ## Règle de travail du binôme
 
@@ -32,8 +29,7 @@ un format détaillé pour le prix avec la devise `MGA`.
 5. noter le commit dans `Suivi-TP-Webservice.md` ;
 6. donner à l'autre personne les fichiers et les points à vérifier.
 
-Les deux personnes peuvent relire ou tester, mais une seule personne écrit dans
-les mêmes fichiers pendant une étape.
+Les deux personnes peuvent relire ou tester, mais une seule personne écrit dans les mêmes fichiers pendant une étape.
 
 ## Étape 0 — Préparer le travail
 
@@ -45,22 +41,19 @@ les mêmes fichiers pendant une étape.
 - [ ] Créer le dossier `app/Api/` et la structure prévue.
 - [ ] Poser un tag de référence sur l'état actuel : `v0-web`.
 
-**Passage de relais :** le site fonctionne et le commit de préparation est
-noté dans le suivi.
+**Passage de relais :** le site fonctionne et le commit de préparation est noté dans le suivi.
 
 ## Étape 1 — Préparer le modèle partagé
 
 **Responsable : 4190**
 
-- [ ] Vérifier que tout le SQL des produits reste dans `app/Model/Product.php`.
-- [ ] Ajouter ou compléter les méthodes nécessaires : liste, détail, création,
-  modification et comptage.
-- [ ] Ajouter une validation commune du nom, du prix et du stock.
+- [X] Vérifier que tout le SQL des produits reste dans `app/Model/Product.php`.
+- [X] Ajouter ou compléter les méthodes nécessaires : liste, détail, création, modification et comptage.
+- [X] Ajouter une validation commune du nom, du prix et du stock.
 - [ ] Vérifier les requêtes préparées et les valeurs numériques.
 - [ ] Ajouter les tests du modèle.
 
-**Passage de relais :** les tests du modèle passent et aucune requête SQL ne
-reste dans les futures routes API.
+**Passage de relais :** les tests du modèle passent et aucune requête SQL ne reste dans les futures routes API.
 
 ## Étape 2 — Créer l'API v1 en lecture
 
@@ -73,8 +66,7 @@ reste dans les futures routes API.
 - [ ] Retourner du JSON avec le code `200`.
 - [ ] Ajouter les premiers appels `curl` dans `tests/api-v1.sh`.
 
-**Passage de relais :** la liste et le détail répondent en JSON valide, et les
-réponses sont enregistrées dans le script de test.
+**Passage de relais :** la liste et le détail répondent en JSON valide, et les réponses sont enregistrées dans le script de test.
 
 ## Étape 3 — Standardiser les codes HTTP et les erreurs
 
@@ -86,8 +78,7 @@ réponses sont enregistrées dans le script de test.
 - [ ] Prévoir `405` pour un verbe HTTP non autorisé si Flight le permet.
 - [ ] Ne jamais afficher une page HTML sur une erreur API.
 
-**Passage de relais :** les appels `404` renvoient un JSON stable et les tests
-de la v1 existants passent toujours.
+**Passage de relais :** les appels `404` renvoient un JSON stable et les tests de la v1 existants passent toujours.
 
 ## Étape 4 — Ajouter POST, PUT et DELETE
 
@@ -100,8 +91,7 @@ de la v1 existants passent toujours.
 - [ ] Vérifier qu'un produit inexistant n'est jamais modifié ou supprimé.
 - [ ] Compléter `tests/api-v1.sh` avec les appels d'écriture.
 
-**Passage de relais :** les changements visibles dans l'API apparaissent aussi
-dans la page web `/produits`.
+**Passage de relais :** les changements visibles dans l'API apparaissent aussi dans la page web `/produits`.
 
 ## Étape 5 — Partager la validation
 
@@ -111,12 +101,10 @@ dans la page web `/produits`.
 - [ ] Refuser un nom vide.
 - [ ] Refuser un prix négatif ou non numérique.
 - [ ] Refuser un stock négatif ou non entier.
-- [ ] Retourner `400` avec le format v1 :
-  `{ "erreur": "message" }`.
+- [ ] Retourner `400` avec le format v1 : `{ "erreur": "message" }`.
 - [ ] Ajouter les tests des erreurs de validation.
 
-**Passage de relais :** une règle modifiée dans le modèle est appliquée à la
-fois au site et à l'API.
+**Passage de relais :** une règle modifiée dans le modèle est appliquée à la fois au site et à l'API.
 
 ## Étape 6 — Faire le bilan de compatibilité
 
@@ -127,8 +115,7 @@ fois au site et à l'API.
 - [ ] Écrire le contrat exact de la v2 avant de la coder.
 - [ ] Sauvegarder les réponses actuelles de la v1 dans `tests/fixtures/`.
 
-**Passage de relais :** le format v2 est validé par les deux membres avant le
-début du développement.
+**Passage de relais :** le format v2 est validé par les deux membres avant le début du développement.
 
 ## Étape 7 — Créer l'API v2
 
@@ -144,8 +131,7 @@ début du développement.
 - [ ] Retourner les erreurs v2 sous la forme `code`, `message` et `champs`.
 - [ ] Créer `tests/api-v2.sh`.
 
-**Passage de relais :** la v2 respecte son contrat et les réponses v1 restent
-identiques.
+**Passage de relais :** la v2 respecte son contrat et les réponses v1 restent identiques.
 
 ## Étape 8 — Déprécier la v1
 
@@ -156,8 +142,7 @@ identiques.
 - [ ] Vérifier que la v2 ne reçoit pas ces en-têtes.
 - [ ] Tester `/api/v9/produits` et obtenir une erreur JSON `404`.
 
-**Passage de relais :** la v1 fonctionne encore, mais annonce clairement son
-remplacement par la v2.
+**Passage de relais :** la v1 fonctionne encore, mais annonce clairement son remplacement par la v2.
 
 ## Étape 9 — Documentation et tests finaux
 
@@ -195,5 +180,4 @@ composer analyse
 git diff --check
 ```
 
-Pour une API, ajouter aussi l'appel `curl` correspondant à l'étape. Une étape
-ne doit pas être marquée comme terminée si le test associé n'a pas été réalisé.
+Pour une API, ajouter aussi l'appel `curl` correspondant à l'étape. Une étape ne doit pas être marquée comme terminée si le test associé n'a pas été réalisé.
