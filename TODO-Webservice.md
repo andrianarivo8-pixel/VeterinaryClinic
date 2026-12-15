@@ -5,21 +5,34 @@
 Ajouter une API REST à Docteur Pet sans modifier le fonctionnement des pages
 HTML. L'API utilisera les mêmes modèles et la même base SQLite que le site.
 
-Le TP sera réalisé sur la ressource `produits`, car le projet ne possède pas
-encore de module complet `commandes`.
+Le TP sera réalisé sur la ressource `rendezvous`. C'est une ressource métier
+centrale, déjà utilisée par l'application web et disposant de règles claires :
+animal, vétérinaire, date, motif et statut.
 
 ### Adaptation des exemples du sujet
 
 | Exemple du sujet  | Ressource utilisée dans le projet  |
 | ----------------- | ----------------------------------- |
-| `commandes`     | `produits`                        |
-| `montant`       | `prix_unitaire`                   |
-| `date_cmd`      | non applicable                      |
-| `statut`        | filtre `stock_faible`             |
-| total de commande | non applicable pour cette ressource |
+| `commandes`     | `rendezvous`                                      |
+| `client`        | propriétaire(s) lié(s) à l'animal                 |
+| `date_cmd`      | `date_rendezvous`                                 |
+| `statut`        | statut du rendez-vous                             |
+| `montant`       | non applicable : aucun prix n'est porté par un rendez-vous |
 
-La v2 ajoutera donc une enveloppe `data/meta`, la pagination, la recherche et
-un format détaillé pour le prix avec la devise `MGA`.
+La v2 ajoutera une enveloppe `data/meta`, la pagination, la recherche et des
+relations présentées sous forme d'objets. Le format de prix du sujet ne sera
+pas inventé, car un rendez-vous n'a pas de montant dans le modèle actuel.
+La v2 renommera notamment `date_rendezvous` en `date`.
+
+### Adaptations métier importantes
+
+- Le modèle partagé sera `Appointment`, utilisé par les pages web et l'API.
+- Un rendez-vous est lié à un animal et à un vétérinaire ; le ou les
+  propriétaires sont retrouvés par la relation de l'animal.
+- `DELETE /rendezvous/@id` correspondra à une annulation (`statut = Annulé`)
+  afin de conserver l'historique, et non à une suppression physique.
+- La lecture utilisera `rendezvous.consulter` et l'écriture
+  `rendezvous.gerer`, comme les pages HTML.
 
 ## Règle de travail du binôme
 
@@ -40,8 +53,8 @@ les mêmes fichiers pendant une étape.
 **Responsable : 3929**
 
 - [ ] Créer la branche `etape-webservice`.
-- [ ] Vérifier que le site démarre et que `/produits` fonctionne.
-- [ ] Vérifier que la base SQLite contient la table `produits`.
+- [ ] Vérifier que le site démarre et que `/rendezvous` fonctionne.
+- [ ] Vérifier que la base SQLite contient la table `rendezvous`.
 - [ ] Créer le dossier `app/Api/` et la structure prévue.
 - [ ] Poser un tag de référence sur l'état actuel : `v0-web`.
 
@@ -52,10 +65,12 @@ noté dans le suivi.
 
 **Responsable : 4190**
 
-- [ ] Vérifier que tout le SQL des produits reste dans `app/Model/Product.php`.
+- [ ] Vérifier que tout le SQL des rendez-vous reste dans
+  `app/Model/Appointment.php`.
 - [ ] Ajouter ou compléter les méthodes nécessaires : liste, détail, création,
   modification et comptage.
-- [ ] Ajouter une validation commune du nom, du prix et du stock.
+- [ ] Ajouter ou centraliser la validation de l'animal, du vétérinaire, de la
+  date et du statut.
 - [ ] Vérifier les requêtes préparées et les valeurs numériques.
 - [ ] Ajouter les tests du modèle.
 
@@ -67,9 +82,9 @@ reste dans les futures routes API.
 **Responsable : 3929**
 
 - [ ] Créer `app/Api/routes.php`.
-- [ ] Ajouter `GET /api/v1/produits`.
-- [ ] Ajouter `GET /api/v1/produits/@id`.
-- [ ] Créer `ProductControllerV1`.
+- [ ] Ajouter `GET /api/v1/rendezvous`.
+- [ ] Ajouter `GET /api/v1/rendezvous/@id`.
+- [ ] Créer `AppointmentControllerV1`.
 - [ ] Retourner du JSON avec le code `200`.
 - [ ] Ajouter les premiers appels `curl` dans `tests/api-v1.sh`.
 
@@ -81,7 +96,7 @@ réponses sont enregistrées dans le script de test.
 **Responsable : 4190**
 
 - [ ] Créer `app/Api/Response.php` pour les réponses JSON communes.
-- [ ] Retourner `404` pour un produit inexistant.
+- [ ] Retourner `404` pour un rendez-vous inexistant.
 - [ ] Retourner `404` en JSON pour une route `/api` inconnue.
 - [ ] Prévoir `405` pour un verbe HTTP non autorisé si Flight le permet.
 - [ ] Ne jamais afficher une page HTML sur une erreur API.
@@ -93,24 +108,25 @@ de la v1 existants passent toujours.
 
 **Responsable : 3929**
 
-- [ ] Ajouter `POST /api/v1/produits` avec réponse `201`.
+- [ ] Ajouter `POST /api/v1/rendezvous` avec réponse `201`.
 - [ ] Ajouter l'en-tête `Location` après une création.
-- [ ] Ajouter `PUT /api/v1/produits/@id` avec réponses `200`, `400` ou `404`.
-- [ ] Ajouter `DELETE /api/v1/produits/@id` avec réponse `204` ou `404`.
-- [ ] Vérifier qu'un produit inexistant n'est jamais modifié ou supprimé.
+- [ ] Ajouter `PUT /api/v1/rendezvous/@id` avec réponses `200`, `400` ou `404`.
+- [ ] Ajouter `DELETE /api/v1/rendezvous/@id` pour annuler le rendez-vous,
+  avec réponse `204` ou `404`.
+- [ ] Vérifier qu'un rendez-vous inexistant n'est jamais modifié ou annulé.
 - [ ] Compléter `tests/api-v1.sh` avec les appels d'écriture.
 
 **Passage de relais :** les changements visibles dans l'API apparaissent aussi
-dans la page web `/produits`.
+dans la page web `/rendezvous`.
 
 ## Étape 5 — Partager la validation
 
 **Responsable : 4190**
 
 - [ ] Utiliser la même validation pour les formulaires web et l'API v1.
-- [ ] Refuser un nom vide.
-- [ ] Refuser un prix négatif ou non numérique.
-- [ ] Refuser un stock négatif ou non entier.
+- [ ] Refuser un animal ou un vétérinaire inexistant.
+- [ ] Refuser une date vide ou invalide.
+- [ ] Refuser un statut qui ne fait pas partie des statuts autorisés.
 - [ ] Retourner `400` avec le format v1 :
   `{ "erreur": "message" }`.
 - [ ] Ajouter les tests des erreurs de validation.
@@ -134,13 +150,14 @@ début du développement.
 
 **Responsable : 3929**
 
-- [ ] Créer `ProductPresenterV1` sans modifier le format de la v1.
-- [ ] Créer `ProductPresenterV2`.
-- [ ] Ajouter `GET /api/v2/produits`.
-- [ ] Ajouter `GET /api/v2/produits/@id`.
+- [ ] Créer `AppointmentPresenterV1` sans modifier le format de la v1.
+- [ ] Créer `AppointmentPresenterV2`.
+- [ ] Ajouter `GET /api/v2/rendezvous`.
+- [ ] Ajouter `GET /api/v2/rendezvous/@id`.
 - [ ] Ajouter `page`, `limite` et `meta.total`.
-- [ ] Ajouter la recherche `q` et le filtre `stock_faible`.
-- [ ] Présenter le prix sous la forme `{ "valeur": ..., "devise": "MGA" }`.
+- [ ] Ajouter la recherche `q` et le filtre `statut`.
+- [ ] Présenter l'animal, le vétérinaire et les propriétaires comme des
+  objets ou listes identifiables, y compris en cas d'homonymes.
 - [ ] Retourner les erreurs v2 sous la forme `code`, `message` et `champs`.
 - [ ] Créer `tests/api-v2.sh`.
 
@@ -154,7 +171,7 @@ identiques.
 - [ ] Créer `DeprecationMiddleware`.
 - [ ] Ajouter les en-têtes `Deprecation`, `Sunset` et `Link` uniquement à la v1.
 - [ ] Vérifier que la v2 ne reçoit pas ces en-têtes.
-- [ ] Tester `/api/v9/produits` et obtenir une erreur JSON `404`.
+- [ ] Tester `/api/v9/rendezvous` et obtenir une erreur JSON `404`.
 
 **Passage de relais :** la v1 fonctionne encore, mais annonce clairement son
 remplacement par la v2.
