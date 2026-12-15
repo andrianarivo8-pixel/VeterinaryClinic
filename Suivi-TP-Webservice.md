@@ -13,8 +13,8 @@
 
 | Partie | Intitulé                        | Statut   | Temps passé (min) | Commit (hash court) |
 | ------ | -------------------------------- | -------- | ------------------ | ------------------- |
-| 0      | Préparation                     | En cours |                    |                     |
-| 1      | Isoler le modèle                | À faire |                    |                     |
+| 0      | Préparation                     | fait     | 30                 |                     |
+| 1      | Isoler le modèle                | fait     | 30                 |                     |
 | 2      | Première route API v1           | Fait     | 30                 | 6bfd5f3             |
 | 3      | Codes HTTP et erreurs JSON       | À faire |                    |                     |
 | 4      | POST, PUT, DELETE                | À faire |                    |                     |
