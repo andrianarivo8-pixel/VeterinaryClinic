@@ -54,7 +54,7 @@ les mêmes fichiers pendant une étape.
 - [X] Vérifier que le site démarre et que `/rendezvous` fonctionne.
 - [X] Vérifier que la base SQLite contient la table `rendezvous`.
 - [ ] Créer le dossier `app/Api/` et la structure prévue.
-- [ ] Poser un tag de référence sur l'état actuel : `v0-web`.
+- [X] Poser un tag de référence sur l'état actuel : `v0-web`.
 
 **Passage de relais :** le site fonctionne et le commit de préparation est
 noté dans le suivi.
@@ -63,14 +63,14 @@ noté dans le suivi.
 
 **Responsable : 4190**
 
-- [ ] Vérifier que tout le SQL des rendez-vous reste dans
+- [X] Vérifier que tout le SQL des rendez-vous reste dans
   `app/Model/Appointment.php`.
-- [ ] Ajouter ou compléter les méthodes nécessaires : liste, détail, création,
+- [X] Ajouter ou compléter les méthodes nécessaires : liste, détail, création,
   modification et comptage.
-- [ ] Ajouter ou centraliser la validation de l'animal, du vétérinaire, de la
+- [X] Ajouter ou centraliser la validation de l'animal, du vétérinaire, de la
   date et du statut.
-- [ ] Vérifier les requêtes préparées et les valeurs numériques.
-- [ ] Ajouter les tests du modèle.
+- [X] Vérifier les requêtes préparées et les valeurs numériques.
+- [X] Ajouter les tests du modèle.
 
 **Passage de relais :** les tests du modèle passent et aucune requête SQL ne
 reste dans les futures routes API.

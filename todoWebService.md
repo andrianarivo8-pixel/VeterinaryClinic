@@ -4,20 +4,20 @@
 
 **Responsable : 3929**
 
-- [ ] Créer la branche `etape-webservice`.
-- [ ] Vérifier que `/rendezvous` fonctionne.
-- [ ] Vérifier la table `rendezvous`.
+- [x] Créer la branche `etape-webservice`.
+- [x] Vérifier que `/rendezvous` fonctionne.
+- [x] Vérifier la table `rendezvous`.
 - [ ] Créer la structure `app/Api/`.
-- [ ] Créer le tag de référence `v0-web`.
+- [x] Créer le tag de référence `v0-web`.
 
 ## Étape 1 — Modèle partagé
 
 **Responsable : 4190**
 
-- [ ] Vérifier le modèle `Appointment`.
-- [ ] Préparer les méthodes liste, détail, création, modification et comptage.
-- [ ] Centraliser la validation de l'animal, du vétérinaire, de la date et du statut.
-- [ ] Ajouter les tests du modèle.
+- [x] Vérifier le modèle `Appointment`.
+- [x] Préparer les méthodes liste, détail, création, modification et comptage.
+- [x] Centraliser la validation de l'animal, du vétérinaire, de la date et du statut.
+- [x] Ajouter les tests du modèle.
 
 ## Étape 2 — API v1 en lecture
 
