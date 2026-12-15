@@ -56,4 +56,19 @@ class AppointmentTest extends TestCase
         self::assertTrue($modele->annuler($id));
         self::assertSame('Annulé', $modele->trouver($id)?->statut);
     }
+
+    public function testValidationDesDonneesEstPartageable(): void
+    {
+        $erreurs = (new Appointment($this->db))->valider([
+            'id_animal' => 'abc',
+            'id_veterinaire' => '0',
+            'date_rendezvous' => '2026-99-99T25:80',
+            'statut' => 'Inconnu',
+        ]);
+
+        self::assertArrayHasKey('id_animal', $erreurs);
+        self::assertArrayHasKey('id_veterinaire', $erreurs);
+        self::assertArrayHasKey('date_rendezvous', $erreurs);
+        self::assertArrayHasKey('statut', $erreurs);
+    }
 }

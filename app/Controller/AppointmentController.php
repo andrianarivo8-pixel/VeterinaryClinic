@@ -171,21 +171,7 @@ class AppointmentController
      */
     private function valider(array $donnees): array
     {
-        $erreurs = [];
-        if ((int) $donnees['id_animal'] <= 0) {
-            $erreurs['id_animal'] = 'Sélectionnez un animal.';
-        }
-        if ((int) $donnees['id_veterinaire'] <= 0) {
-            $erreurs['id_veterinaire'] = 'Sélectionnez un vétérinaire.';
-        }
-        $date = \DateTime::createFromFormat('Y-m-d\TH:i', $donnees['date_rendezvous']);
-        if ($donnees['date_rendezvous'] === '' || $date === false) {
-            $erreurs['date_rendezvous'] = 'La date et l’heure sont obligatoires.';
-        }
-        if (!in_array($donnees['statut'], Appointment::STATUTS, true)) {
-            $erreurs['statut'] = 'Le statut sélectionné est invalide.';
-        }
-        return $erreurs;
+        return (new Appointment($this->db))->valider($donnees);
     }
 
     /**

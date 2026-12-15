@@ -54,6 +54,39 @@ class Appointment
         return $this->donnees;
     }
 
+    /**
+     * Valide les données communes aux formulaires web et aux futures routes API.
+     *
+     * @param array<string,mixed> $donnees
+     * @return array<string,string>
+     */
+    public function valider(array $donnees): array
+    {
+        $erreurs = [];
+        $idAnimal = filter_var($donnees['id_animal'] ?? null, FILTER_VALIDATE_INT);
+        $idVeterinaire = filter_var($donnees['id_veterinaire'] ?? null, FILTER_VALIDATE_INT);
+        $dateRendezvous = trim((string) ($donnees['date_rendezvous'] ?? ''));
+        $statut = trim((string) ($donnees['statut'] ?? ''));
+
+        if ($idAnimal === false || $idAnimal === null || $idAnimal <= 0) {
+            $erreurs['id_animal'] = 'Sélectionnez un animal.';
+        }
+        if ($idVeterinaire === false || $idVeterinaire === null || $idVeterinaire <= 0) {
+            $erreurs['id_veterinaire'] = 'Sélectionnez un vétérinaire.';
+        }
+
+        $date = \DateTime::createFromFormat('Y-m-d\\TH:i', $dateRendezvous);
+        $dateValide = $date !== false && $date->format('Y-m-d\\TH:i') === $dateRendezvous;
+        if (!$dateValide) {
+            $erreurs['date_rendezvous'] = 'La date et l’heure sont obligatoires.';
+        }
+        if (!in_array($statut, self::STATUTS, true)) {
+            $erreurs['statut'] = 'Le statut sélectionné est invalide.';
+        }
+
+        return $erreurs;
+    }
+
     /** @return array<int,self> */
     public function tous(int $page = 1, string $recherche = '', string $statut = '', string $date = ''): array
     {

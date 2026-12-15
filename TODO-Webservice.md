@@ -50,9 +50,9 @@ les mêmes fichiers pendant une étape.
 
 **Responsable : 3929**
 
-- [ ] Créer la branche `etape-webservice`.
-- [ ] Vérifier que le site démarre et que `/rendezvous` fonctionne.
-- [ ] Vérifier que la base SQLite contient la table `rendezvous`.
+- [X] Créer la branche `etape-webservice`.
+- [X] Vérifier que le site démarre et que `/rendezvous` fonctionne.
+- [X] Vérifier que la base SQLite contient la table `rendezvous`.
 - [ ] Créer le dossier `app/Api/` et la structure prévue.
 - [ ] Poser un tag de référence sur l'état actuel : `v0-web`.
 
@@ -80,11 +80,11 @@ reste dans les futures routes API.
 **Responsable : 3929**
 
 - [ ] Créer `app/Api/routes.php`.
-- [x] Ajouter `GET /api/v1/rendezvous`.
-- [x] Ajouter `GET /api/v1/rendezvous/@id`.
-- [x] Créer `AppointmentControllerV1`.
-- [x] Retourner du JSON avec le code `200`.
-- [x] Ajouter les premiers appels `curl` dans `tests/api-v1.sh`.
+- [X] Ajouter `GET /api/v1/rendezvous`.
+- [X] Ajouter `GET /api/v1/rendezvous/@id`.
+- [X] Créer `AppointmentControllerV1`.
+- [X] Retourner du JSON avec le code `200`.
+- [X] Ajouter les premiers appels `curl` dans `tests/api-v1.sh`.
 
 **Passage de relais :** la liste et le détail répondent en JSON valide, et les
 réponses sont enregistrées dans le script de test.
